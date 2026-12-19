@@ -170,7 +170,7 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 <div style="display:flex;align-items:center;gap:8px;padding:calc(calc(env(safe-area-inset-top,0px) + 20px) + 2px) 16px 10px">
 <h2 style="flex:1;margin:0 0 0 4px;font-size:30px;font-weight:700;letter-spacing:-.03em">{{tabTitle}}</h2>
 <sc-if value="{{tabChats}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{newGroup}}" aria-label="New chat" style="width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button onClick="{{newGroup}}" aria-label="New group" style="width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
 </sc-if>
 <sc-if value="{{tabPayAny}}" hint-placeholder-val="{{ false }}">
 <div role="tablist" aria-label="Pay or wallet" style="display:flex;height:40px;padding:3px;border-radius:20px;background:rgba(255,255,255,.1);box-sizing:border-box;flex:none;margin-right:2px">
@@ -449,6 +449,7 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 <div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:{{chatBg}}">
 <sc-for list="{{messages}}" as="m" hint-placeholder-count="5">
 <div style="align-self:{{m.align}};max-width:80%;display:flex;flex-direction:column;gap:3px">
+<sc-if value="{{m.isNote}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8A8F99;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.05);text-align:center">{{m.text}}</span></sc-if>
 <sc-if value="{{m.showWho}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#9DB2FF;padding-left:12px">{{m.who}}</span></sc-if>
 <sc-if value="{{m.isText}}" hint-placeholder-val="{{ true }}">
 <div style="padding:9px 14px;border-radius:20px;background:{{m.bg}};color:#F2F3F5;line-height:1.35;font-size:16px">{{m.text}}<span style="font-size:11px;opacity:.6;margin-left:8px">{{m.time}}</span></div>
@@ -502,41 +503,88 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 
 <!-- GROUP INFO -->
 <sc-if value="{{subIsInfo}}" hint-placeholder-val="{{ false }}">
-<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:12px 16px 30px;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
-<span style="width:88px;height:88px;border-radius:44px;background:{{chat.tint}};border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;color:{{chat.color}}">{{chat.initials}}</span>
-<p style="margin:4px 0 0;font-size:22px;font-weight:700;letter-spacing:-.02em">{{chat.name}}</p>
-<div style="display:flex;gap:8px"><button onClick="{{rename}}" class="g" style="height:34px;padding:0 14px;border-radius:17px;font-size:14px">Rename</button><button onClick="{{changePhoto}}" class="g" style="height:34px;padding:0 14px;border-radius:17px;font-size:14px">Change photo</button></div>
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:6px 16px 40px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<span style="width:92px;height:92px;border-radius:46px;background:{{chat.grad}};display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;color:#fff">{{chat.initials}}</span>
+<p style="margin:8px 0 0;font-size:24px;font-weight:700;letter-spacing:-.02em">{{chat.name}}</p>
+<p style="margin:0;font-size:15px;color:#8A8F99">{{gLine}}</p>
+<sc-if value="{{gAdmin}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px;margin-top:6px"><button onClick="{{rename}}" style="height:34px;padding:0 15px;border:0;border-radius:17px;background:rgba(255,255,255,.08);font-size:14.5px;font-weight:600">Rename</button><button onClick="{{changePhoto}}" style="height:34px;padding:0 15px;border:0;border-radius:17px;background:rgba(255,255,255,.08);font-size:14.5px;font-weight:600">Change photo</button><button onClick="{{invite}}" style="height:34px;padding:0 15px;border:0;border-radius:17px;background:rgba(255,255,255,.08);font-size:14.5px;font-weight:600">Invite</button></div>
+</sc-if>
 </div>
-<button onClick="{{toggleLive}}" style="height:46px;border-radius:23px;border:0;background:{{liveBg}};color:{{liveFg}};font-weight:600">{{liveLabel}}</button>
-<div class="g" style="border-radius:18px;padding:0 14px">
-<sc-for list="{{groupToggles}}" as="g" hint-placeholder-count="3">
-<div class="row" style="display:flex;align-items:center;gap:12px;min-height:54px">
-<span style="flex:1"><span style="display:block;font-size:16px">{{g.label}}</span><span style="display:block;font-size:12px;color:#9A9FAB">{{g.sub}}</span></span>
-<button onClick="{{g.toggle}}" role="switch" aria-checked="{{g.on}}" aria-label="{{g.label}}" style="width:51px;height:31px;border-radius:16px;border:0;background:{{g.bg}};position:relative;flex:none"><span style="position:absolute;top:2px;left:{{g.knob}};width:27px;height:27px;border-radius:14px;background:#fff;transition:left .2s"></span></button>
-</div>
+<div class="grp" style="padding:0 16px"><div style="display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px">Mute notifications</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin-top:1px">Only for you</span></span><button onClick="{{tg_mute_t}}" role="switch" aria-checked="{{tg_mute_on}}" aria-label="Mute notifications" style="width:51px;height:31px;border-radius:16px;border:0;background:{{tg_mute_bg}};position:relative;flex:none;transition:background .25s"><span style="position:absolute;top:2px;left:{{tg_mute_knob}};width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .28s cubic-bezier(.32,.72,0,1)"></span></button></div></div>
+<sc-if value="{{gAdmin}}" hint-placeholder-val="{{ true }}">
+<p style="margin:6px 16px -8px;font-size:13px;color:#8A8F99;text-transform:uppercase;letter-spacing:.04em">Posting</p><div class="grp" style="padding:0 16px"><div style="padding:12px 0 14px;"><span style="display:block;font-size:16.5px">Who can post</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin:1px 0 10px">{{sg_post_sub}}</span><div role="radiogroup" aria-label="Who can post" style="position:relative;display:flex;height:36px;border-radius:18px;background:rgba(0,0,0,.28);padding:2px"><span aria-hidden="true" style="position:absolute;top:2px;bottom:2px;left:{{sg_post_x}};width:calc(50% - 2px);border-radius:16px;background:rgba(255,255,255,.17);box-shadow:0 2px 8px rgba(0,0,0,.3);transition:left .32s cubic-bezier(.32,.72,0,1)"></span><button onClick="{{sg_post_pa}}" role="radio" aria-checked="{{sg_post_oa}}" style="position:relative;flex:1;border:0;background:transparent;font-size:15px;font-weight:600;color:{{sg_post_ca}};transition:color .25s">Everyone</button><button onClick="{{sg_post_pb}}" role="radio" aria-checked="{{sg_post_ob}}" style="position:relative;flex:1;border:0;background:transparent;font-size:15px;font-weight:600;color:{{sg_post_cb}};transition:color .25s">Only admins</button></div></div><div style="display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px">Slow mode</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin-top:1px">Limits how often each member can post</span></span><button onClick="{{tg_slow_t}}" role="switch" aria-checked="{{tg_slow_on}}" aria-label="Slow mode" style="width:51px;height:31px;border-radius:16px;border:0;background:{{tg_slow_bg}};position:relative;flex:none;transition:background .25s"><span style="position:absolute;top:2px;left:{{tg_slow_knob}};width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .28s cubic-bezier(.32,.72,0,1)"></span></button></div><div aria-hidden="{{cx_slow_hid}}" style="max-height:{{cx_slow_h}};opacity:{{cx_slow_o}};overflow:hidden;transition:max-height .36s cubic-bezier(.32,.72,0,1),opacity .28s ease"><div style="display:flex;gap:8px;padding:2px 0 14px"><sc-for list="{{slowChips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" role="radio" aria-checked="{{c.on}}" style="flex:1;height:34px;border-radius:17px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font-size:14.5px;font-weight:600;transition:background .22s,color .22s,border-color .22s">{{c.label}}</button></sc-for></div></div></div>
+<p style="margin:6px 16px -8px;font-size:13px;color:#8A8F99;text-transform:uppercase;letter-spacing:.04em">Members</p><div class="grp" style="padding:0 16px"><div style="padding:12px 0 14px;"><span style="display:block;font-size:16.5px">Member list</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin:1px 0 10px">{{sg_list_sub}}</span><div role="radiogroup" aria-label="Member list" style="position:relative;display:flex;height:36px;border-radius:18px;background:rgba(0,0,0,.28);padding:2px"><span aria-hidden="true" style="position:absolute;top:2px;bottom:2px;left:{{sg_list_x}};width:calc(50% - 2px);border-radius:16px;background:rgba(255,255,255,.17);box-shadow:0 2px 8px rgba(0,0,0,.3);transition:left .32s cubic-bezier(.32,.72,0,1)"></span><button onClick="{{sg_list_pa}}" role="radio" aria-checked="{{sg_list_oa}}" style="position:relative;flex:1;border:0;background:transparent;font-size:15px;font-weight:600;color:{{sg_list_ca}};transition:color .25s">Everyone</button><button onClick="{{sg_list_pb}}" role="radio" aria-checked="{{sg_list_ob}}" style="position:relative;flex:1;border:0;background:transparent;font-size:15px;font-weight:600;color:{{sg_list_cb}};transition:color .25s">Admins only</button></div></div><div style="padding:12px 0 14px;border-top:1px solid rgba(255,255,255,.06);"><span style="display:block;font-size:16.5px">Who can add people</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin:1px 0 10px">{{sg_add_sub}}</span><div role="radiogroup" aria-label="Who can add people" style="position:relative;display:flex;height:36px;border-radius:18px;background:rgba(0,0,0,.28);padding:2px"><span aria-hidden="true" style="position:absolute;top:2px;bottom:2px;left:{{sg_add_x}};width:calc(50% - 2px);border-radius:16px;background:rgba(255,255,255,.17);box-shadow:0 2px 8px rgba(0,0,0,.3);transition:left .32s cubic-bezier(.32,.72,0,1)"></span><button onClick="{{sg_add_pa}}" role="radio" aria-checked="{{sg_add_oa}}" style="position:relative;flex:1;border:0;background:transparent;font-size:15px;font-weight:600;color:{{sg_add_ca}};transition:color .25s">Everyone</button><button onClick="{{sg_add_pb}}" role="radio" aria-checked="{{sg_add_ob}}" style="position:relative;flex:1;border:0;background:transparent;font-size:15px;font-weight:600;color:{{sg_add_cb}};transition:color .25s">Admins only</button></div></div></div>
+<p style="margin:6px 16px -8px;font-size:13px;color:#8A8F99;text-transform:uppercase;letter-spacing:.04em">Joining</p><div class="grp" style="padding:0 16px">
+<sc-for list="{{joinOpts}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" role="radio" aria-checked="{{o.on}}" style="width:100%;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border:0;border-top:1px solid {{o.sep}};background:transparent;text-align:left">
+<span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px">{{o.label}}</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin-top:1px">{{o.sub}}</span></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;opacity:{{o.co}};transform:scale({{o.cs}});transition:opacity .2s,transform .28s cubic-bezier(.32,.72,0,1)"><circle cx="12" cy="12" r="11" fill="#0A84FF"></circle><path d="m7.500 12.300 3 3 6-6.500" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
 </sc-for>
+<div style="display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid rgba(255,255,255,.06);"><span class="mono" style="flex:1;min-width:0;font-size:14.5px;color:#C7CAD1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{joinValue}}</span><button onClick="{{copyJoin}}" style="height:32px;padding:0 14px;border:0;border-radius:16px;background:rgba(10,132,255,.18);color:#6CB4FF;font-size:14.5px;font-weight:600">Copy</button></div>
 </div>
+<p style="margin:6px 16px -8px;font-size:13px;color:#8A8F99;text-transform:uppercase;letter-spacing:.04em">Sharing</p><div class="grp" style="padding:0 16px"><div style="display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px">Photos and files</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin-top:1px">Members can send attachments</span></span><button onClick="{{tg_media_t}}" role="switch" aria-checked="{{tg_media_on}}" aria-label="Photos and files" style="width:51px;height:31px;border-radius:16px;border:0;background:{{tg_media_bg}};position:relative;flex:none;transition:background .25s"><span style="position:absolute;top:2px;left:{{tg_media_knob}};width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .28s cubic-bezier(.32,.72,0,1)"></span></button></div><div style="display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px">Links</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin-top:1px">Members can post links</span></span><button onClick="{{tg_links_t}}" role="switch" aria-checked="{{tg_links_on}}" aria-label="Links" style="width:51px;height:31px;border-radius:16px;border:0;background:{{tg_links_bg}};position:relative;flex:none;transition:background .25s"><span style="position:absolute;top:2px;left:{{tg_links_knob}};width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .28s cubic-bezier(.32,.72,0,1)"></span></button></div></div>
+<p style="margin:6px 16px -8px;font-size:13px;color:#8A8F99;text-transform:uppercase;letter-spacing:.04em">Money</p><div class="grp" style="padding:0 16px"><div style="display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px">Group pot</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin-top:1px">Everyone can chip in. Spending needs an admin’s card</span></span><button onClick="{{tg_pot_t}}" role="switch" aria-checked="{{tg_pot_on}}" aria-label="Group pot" style="width:51px;height:31px;border-radius:16px;border:0;background:{{tg_pot_bg}};position:relative;flex:none;transition:background .25s"><span style="position:absolute;top:2px;left:{{tg_pot_knob}};width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .28s cubic-bezier(.32,.72,0,1)"></span></button></div><div aria-hidden="{{cx_pot_hid}}" style="max-height:{{cx_pot_h}};opacity:{{cx_pot_o}};overflow:hidden;transition:max-height .36s cubic-bezier(.32,.72,0,1),opacity .28s ease"><div style="display:flex;align-items:center;gap:10px;padding:2px 0 14px"><span style="flex:1"><span style="display:block;font-size:22px;font-weight:600;letter-spacing:-.02em">€0.00</span><span style="display:block;font-size:13px;color:#8A8F99">Collected so far</span></span><button onClick="{{potAdd}}" style="height:36px;padding:0 16px;border:0;border-radius:18px;background:#F2F3F5;color:#0A0B0D;font-size:14.5px;font-weight:600">Chip in</button></div></div><div style="display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px">Paid entry</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin-top:1px">New members pay each month to stay in the group</span></span><button onClick="{{tg_paid_t}}" role="switch" aria-checked="{{tg_paid_on}}" aria-label="Paid entry" style="width:51px;height:31px;border-radius:16px;border:0;background:{{tg_paid_bg}};position:relative;flex:none;transition:background .25s"><span style="position:absolute;top:2px;left:{{tg_paid_knob}};width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .28s cubic-bezier(.32,.72,0,1)"></span></button></div><div aria-hidden="{{cx_paid_hid}}" style="max-height:{{cx_paid_h}};opacity:{{cx_paid_o}};overflow:hidden;transition:max-height .36s cubic-bezier(.32,.72,0,1),opacity .28s ease"><div style="display:flex;gap:8px;padding:2px 0 14px"><sc-for list="{{priceChips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" role="radio" aria-checked="{{c.on}}" style="flex:1;height:34px;border-radius:17px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font-size:14.5px;font-weight:600;transition:background .22s,color .22s,border-color .22s">{{c.label}}</button></sc-for></div></div><div style="display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px">Tips</span><span style="display:block;font-size:13px;line-height:1.35;color:#8A8F99;margin-top:1px">Members can tip admins from any message</span></span><button onClick="{{tg_tips_t}}" role="switch" aria-checked="{{tg_tips_on}}" aria-label="Tips" style="width:51px;height:31px;border-radius:16px;border:0;background:{{tg_tips_bg}};position:relative;flex:none;transition:background .25s"><span style="position:absolute;top:2px;left:{{tg_tips_knob}};width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .28s cubic-bezier(.32,.72,0,1)"></span></button></div></div>
+</sc-if>
 <div>
-<p style="margin:0 4px 8px;font-size:13px;color:#9A9FAB">Chat theme and background</p>
+<p style="margin:6px 16px 8px;font-size:13px;color:#8A8F99;text-transform:uppercase;letter-spacing:.04em">Chat background</p>
 <div style="display:flex;gap:8px">
 <sc-for list="{{themes}}" as="th" hint-placeholder-count="4">
-<button onClick="{{th.pick}}" aria-label="{{th.label}}" style="flex:1;height:60px;border-radius:14px;background:{{th.bg}};border:2px solid {{th.ring}};display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px;color:#C7CAD1">{{th.label}}</button>
+<button onClick="{{th.pick}}" aria-label="{{th.label}}" style="flex:1;height:60px;border-radius:16px;background:{{th.bg}};border:2px solid {{th.ring}};display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px;color:#C7CAD1;transition:border-color .25s">{{th.label}}</button>
 </sc-for>
 </div>
 </div>
+<sc-if value="{{gShowMembers}}" hint-placeholder-val="{{ true }}">
 <div>
-<p style="margin:0 4px 6px;font-size:13px;color:#9A9FAB">Members · {{chat.members}}</p>
-<div class="g" style="border-radius:18px;padding:0 14px">
+<p style="margin:6px 16px 8px;font-size:13px;color:#8A8F99;text-transform:uppercase;letter-spacing:.04em">Members · {{chat.members}}</p>
+<div class="grp" style="padding:0 16px">
 <sc-for list="{{members}}" as="mb" hint-placeholder-count="5">
-<div class="row" style="display:flex;align-items:center;gap:12px;padding:9px 0">
-<span style="width:36px;height:36px;border-radius:18px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">{{mb.i}}</span>
-<span style="flex:1;font-size:16px">@{{mb.name}}</span><span style="font-size:13px;color:{{mb.roleColor}}">{{mb.role}}</span>
+<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid {{mb.sep}}">
+<span style="width:38px;height:38px;border-radius:19px;background:{{mb.grad}};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff">{{mb.i}}</span>
+<span style="flex:1;font-size:16.5px">@{{mb.name}}</span><span style="font-size:14px;color:{{mb.roleColor}}">{{mb.role}}</span>
 </div>
 </sc-for>
 </div>
-<button onClick="{{invite}}" class="g" style="margin-top:10px;width:100%;height:46px;border-radius:23px;font-weight:600;color:#9DB2FF">Invite members</button>
 </div>
+</sc-if>
+<sc-if value="{{gAdmin}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{toggleLive}}" class="grp" style="flex:none;height:52px;border:0;font-size:16.5px;font-weight:600;color:{{liveFg}};transition:color .25s">{{liveLabel}}</button>
+</sc-if>
+<button onClick="{{leaveGroup}}" class="grp" style="flex:none;height:52px;border:0;font-size:16.5px;font-weight:600;color:#FF6B6B">Leave group</button>
+</div>
+</sc-if>
+
+<!-- NEW GROUP -->
+<sc-if value="{{subIsNewGroup}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:6px 16px 16px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+<span style="position:relative;width:92px;height:92px;border-radius:46px;background:{{ngBase}};display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;color:#fff;overflow:hidden">
+<sc-for list="{{ngColors}}" as="c" hint-placeholder-count="6"><span aria-hidden="true" style="position:absolute;inset:0;background:{{c.grad}};opacity:{{c.lo}};transition:opacity .35s ease"></span></sc-for>
+<span style="position:relative">{{ngInitials}}</span>
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;opacity:{{ngIconO}};transition:opacity .25s"><circle cx="9" cy="9" r="3.200"></circle><path d="M3 19c.6-3.200 3-5 6-5s5.400 1.800 6 5"></path><circle cx="17" cy="8" r="2.500"></circle><path d="M16.500 13.200c2.400.2 4 1.700 4.500 4.300"></path></svg>
+</span>
+<div role="radiogroup" aria-label="Group colour" style="display:flex;gap:14px">
+<sc-for list="{{ngColors}}" as="c" hint-placeholder-count="6">
+<button onClick="{{c.pick}}" role="radio" aria-checked="{{c.on}}" aria-label="{{c.name}}" style="width:28px;height:28px;border-radius:14px;border:0;padding:0;background:{{c.grad}};box-shadow:0 0 0 2px #06070A,0 0 0 4px {{c.ring}};transform:scale({{c.sc}});transition:transform .28s cubic-bezier(.32,.72,0,1),box-shadow .25s"></button>
+</sc-for>
+</div>
+</div>
+<label for="gname" style="position:absolute;left:-9999px">Group name</label>
+<input id="gname" value="{{ngName}}" onChange="{{onNgName}}" maxlength="32" enterkeyhint="done" autocomplete="off" placeholder="Group name" style="flex:none;height:50px;border-radius:25px;border:0;outline:0;background:rgba(255,255,255,.05);padding:0 20px;font-size:17px;text-align:center">
+<p style="margin:4px 4px -8px;font-size:19px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px"><span style="flex:1">Add people</span><span style="font-size:14.5px;font-weight:500;color:#8A8F99">{{ngCount}}</span></p>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ngPeople}}" as="pp" hint-placeholder-count="6">
+<button onClick="{{pp.pick}}" role="checkbox" aria-checked="{{pp.on}}" style="width:100%;display:flex;align-items:center;gap:13px;padding:0;border:0;background:transparent;text-align:left">
+<span style="width:48px;height:48px;border-radius:24px;background:{{pp.grad}};display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#fff;flex:none">{{pp.initial}}</span>
+<span class="row" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:12px 0"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:17px">{{pp.name}}</span><span style="font-size:14.5px;color:#8A8F99">@{{pp.handle}}</span></span>
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:12px;flex:none;border:1.5px solid {{pp.bd}};background:{{pp.bg}};display:flex;align-items:center;justify-content:center;transition:background .22s,border-color .22s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{pp.co}};transform:scale({{pp.cs}});transition:opacity .2s,transform .28s cubic-bezier(.32,.72,0,1)"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></span></span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="position:relative;padding:10px 16px calc(var(--sab,0px) + 16px)">
+<button onClick="{{createGroup}}" aria-disabled="{{ngDisabled}}" style="width:100%;height:52px;border:0;border-radius:26px;background:{{ngBtnBg}};color:{{ngBtnFg}};font-size:17px;font-weight:600;transition:background .28s,color .28s">Create group</button>
 </div>
 </sc-if>
 
@@ -904,7 +952,7 @@ class Component extends DCLogic {
     this.state = {
       screen: 'welcome', scanStep: 0, username: '', tab: 'chats', sub: null, chatId: null, folder: 'all',
       conf: 3, bal: 124860, pending: 2400, premium: false, lock: '5m', draft: '', toast: '',
-      mute: false, membersWrite: true, slowMode: false, theme: 0, live: false,
+      theme: 0, live: false, groups: [], gs: {}, ng: { name: '', color: 0, sel: {} }, left: {},
       sendTo: 'ruta', amount: '', lastSent: '', coin: 'BTC', autoXmr: true, depConvert: true, wdMode: 0,
       src: { BTC: true, ETH: true, USDT: true, LTC: true },
       payCard: true, hideBal: false, panic: true, showSeed: false, savedFile: false,
@@ -973,15 +1021,16 @@ class Component extends DCLogic {
     const tint = (hex) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',.16)'; };
     const grad = (c) => 'linear-gradient(140deg,' + c + ',' + c + '66)';
     const ini = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
-    const chats = [
+    const NGC = [['Blue', '#3F7FD9'], ['Violet', '#7B6CF6'], ['Teal', '#2E9C8F'], ['Rose', '#C2508A'], ['Indigo', '#5B7BE0'], ['Graphite', '#6B7280']];
+    const chats = [...s.groups.map((g) => ({ id: g.id, name: g.name, kind: 'group', color: g.color, last: 'You created the group', time: g.time || 'now', members: g.members.length + 1, custom: g })),
       { id: 'ruta', name: 'Ruta', handle: 'ruta', kind: 'dm', color: '#7B6CF6', last: 'Here is the lease, keep it in your files', time: '21:15' },
       { id: 'hike', name: 'Mountain Hike', kind: 'group', color: '#2E9C8F', last: 'tomas: I will, send me €6 each', time: '19:03', members: 14 },
-      { id: 'news', name: 'Arca News', kind: 'channel', color: '#5B7BE0', last: 'Reminder: never show anyone your recovery…', time: '15:30', members: '2,140' },
+      { id: 'news', name: 'Arca News', kind: 'group', notAdmin: true, color: '#5B7BE0', last: 'Reminder: never show anyone your recovery…', time: '15:30', members: '2,140' },
       { id: 'mantas', name: 'Mantas', handle: 'mantas_k', kind: 'dm', color: '#3F7FD9', last: 'Sounds good', time: 'Yesterday' },
       { id: 'bakery', name: 'Pretzel Bakery', handle: 'pretzel', kind: 'biz', color: '#C2508A', last: 'Hi! We are closed right now…', time: '07:12' }
-    ].map((c) => ({ ...c, initials: ini(c.name), tint: tint(c.color), grad: grad(c.color) }));
-    const kindLabel = { dm: '', group: 'group', channel: 'channel', biz: 'business' };
-    const fmap = { all: () => true, dm: (c) => c.kind === 'dm' || c.kind === 'biz', group: (c) => c.kind === 'group', channel: (c) => c.kind === 'channel' };
+    ].filter((c) => !s.left[c.id]).map((c) => ({ ...c, initials: ini(c.name), tint: tint(c.color), grad: grad(c.color) }));
+    const kindLabel = { dm: '', group: 'group', biz: 'business' };
+    const fmap = { all: () => true, dm: (c) => c.kind === 'dm' || c.kind === 'biz', group: (c) => c.kind === 'group' };
     const cq = (s.cq || '').toLowerCase().replace('@', '');
     const chatList = chats.filter(fmap[s.folder]).filter((c) => !cq || c.name.toLowerCase().includes(cq) || (c.handle || '').includes(cq)).map((c) => {
       const last = (s.msgs[c.id] || []).slice(-1)[0];
@@ -1006,7 +1055,8 @@ class Component extends DCLogic {
       if (isPay && !mine) { status = done ? 'Confirmed · ready to spend' : 'Clearing · ≈ ' + minsLeft + ' min'; segs = this.segs(s.conf); rc = s.conf; }
       if (isPay && mine) { status = 'Delivered · clearing ≈ 18 min'; segs = this.segs(1); rc = 1; }
       const ringDash = (34.56 * rc / 10).toFixed(2) + ' 40';
-      return { ...m, text: isPay ? '€' + m.text : m.text, isText: !isPay && !isFile, isPay, isFile, align: mine ? 'flex-end' : 'flex-start',
+      const isNote = m.kind === 'note';
+      return { ...m, text: isPay ? '€' + m.text : m.text, isNote, isText: !isPay && !isFile && !isNote, isPay, isFile, align: isNote ? 'center' : mine ? 'flex-end' : 'flex-start',
         bg: mine ? '#2A2B31' : '#1C1C1F', bd: 'transparent', ringDash, showWho: !!m.who && !mine, who: '@' + (m.who || ''),
         status, segs, payLabel: mine ? 'You sent' : (m.who ? '@' + m.who : (chats.find((c) => c.id === s.chatId) || {}).name) + ' sent you', payColor: mine ? INK : GREEN };
     });
@@ -1045,12 +1095,29 @@ class Component extends DCLogic {
     const handle = s.username || 'emilis';
     const ab = this.toggleRow(s.autoXmr), db = this.toggleRow(s.depConvert);
     const isDm = chat.kind === 'dm' || chat.kind === 'biz';
-    const canWrite = isDm || (chat.kind === 'group' && s.membersWrite);
+    const GDEF = { post: 'all', slow: false, slowT: '30s', list: 'all', add: 'all', join: 'link', media: true, links: true, pot: false, paid: false, price: 5, tips: true, mute: false };
+    const GPRE = { news: { post: 'admins', list: 'admins', add: 'admins', join: 'public', tips: false } };
+    const gAdmin = chat.kind === 'group' && !chat.notAdmin;
+    const G = { ...GDEF, ...(GPRE[s.chatId] || {}), ...(s.gs[s.chatId] || {}) };
+    const setG = (o) => set({ gs: { ...this.state.gs, [s.chatId]: { ...G, ...(this.state.gs[s.chatId] || {}), ...o } } });
+    const gv = {};
+    ['mute', 'slow', 'media', 'links', 'pot', 'paid', 'tips'].forEach((k) => { const t = this.toggleRow(G[k]); gv['tg_' + k + '_bg'] = t.bg; gv['tg_' + k + '_knob'] = t.knob; gv['tg_' + k + '_on'] = t.on; gv['tg_' + k + '_t'] = () => setG({ [k]: !G[k] }); });
+    [['post', 'all', 'admins', 'Everyone in the group can write', 'Works like a channel: members only read'], ['list', 'all', 'admins', 'Members see who else is here', 'Only admins see who is in the group'], ['add', 'all', 'admins', 'Any member can bring people in', 'Only admins can add or approve people']].forEach(([k, a, b, sa, sb]) => {
+      const isA = G[k] === a; gv['sg_' + k + '_x'] = isA ? '2px' : '50%'; gv['sg_' + k + '_sub'] = isA ? sa : sb;
+      gv['sg_' + k + '_ca'] = isA ? INK : '#8A8F99'; gv['sg_' + k + '_cb'] = isA ? '#8A8F99' : INK; gv['sg_' + k + '_oa'] = isA ? 'true' : 'false'; gv['sg_' + k + '_ob'] = isA ? 'false' : 'true';
+      gv['sg_' + k + '_pa'] = () => setG({ [k]: a }); gv['sg_' + k + '_pb'] = () => setG({ [k]: b });
+    });
+    [['slow', 60], ['pot', 90], ['paid', 60]].forEach(([k, h]) => { gv['cx_' + k + '_h'] = G[k] ? h + 'px' : '0px'; gv['cx_' + k + '_o'] = G[k] ? '1' : '0'; gv['cx_' + k + '_hid'] = G[k] ? 'false' : 'true'; });
+    const gchip = (on) => ({ on: on ? 'true' : 'false', bg: on ? '#F2F3F5' : 'transparent', fg: on ? '#0A0B0D' : '#C7CAD1', bd: on ? '#F2F3F5' : 'rgba(255,255,255,.14)' });
+    const gSlug = (chat.name || 'group').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const joinDefs = [['link', 'Invite link', 'Anyone with the link can join'], ['approval', 'Admin approval', 'People ask to join, an admin lets them in'], ['public', 'Public', 'Anyone can find the group by its @name']];
+    const ng = s.ng, ngName = ng.name.trim(), ngSel = Object.keys(ng.sel).filter((k) => ng.sel[k]);
+    const canWrite = isDm || (chat.kind === 'group' && (G.post === 'all' || gAdmin));
     const scanLabels = ['Card detected', 'Creating keys on the card', 'Account ready'];
     const userOk = /^[a-z0-9_]{4,20}$/.test(s.username);
     const taken = ['admin', 'arcanum', 'ruta', 'tomas'].includes(s.username);
-    const subTitles = { chat: chat.name, info: 'Manage group', send: 'Amount', pick: 'Send money', tx: 'Transaction', done: '', deposit: 'Deposit', withdraw: 'Withdraw', settings: 'Security & lock', backup: 'Backup', premium: 'Membership', business: 'Business mode', biz: 'Business', asset: ({ XMR: 'Monero', BTC: 'Bitcoin', ETH: 'Ethereum', USDT: 'Tether', LTC: 'Litecoin' })[s.assetSym || 'XMR'] };
-    const subSubs = { chat: chat.kind === 'group' ? chat.members + ' members · 3 online' : chat.kind === 'channel' ? chat.members + ' subscribers' : chat.kind === 'biz' ? 'business · opens at 8:00' : 'last seen recently' };
+    const subTitles = { chat: chat.name, info: gAdmin ? 'Manage group' : 'Group', newgroup: 'New group', send: 'Amount', pick: 'Send money', tx: 'Transaction', done: '', deposit: 'Deposit', withdraw: 'Withdraw', settings: 'Security & lock', backup: 'Backup', premium: 'Membership', business: 'Business mode', biz: 'Business', asset: ({ XMR: 'Monero', BTC: 'Bitcoin', ETH: 'Ethereum', USDT: 'Tether', LTC: 'Litecoin' })[s.assetSym || 'XMR'] };
+    const subSubs = { chat: chat.kind === 'group' ? chat.members + ' members' : chat.kind === 'biz' ? 'business · opens at 8:00' : 'last seen recently' };
 
     // files
     const allFiles = [
@@ -1151,10 +1218,10 @@ class Component extends DCLogic {
       payLabel1: s.payView === 'wallet' ? 'Deposit' : 'Send', payLabel2: s.payView === 'wallet' ? 'Withdraw' : 'Request', payIcon1: s.payView === 'wallet' ? 'M12 4v12M6 10l6 6 6-6M5 20h14' : 'M12 19V5M6 11l6-6 6 6', payIcon2: s.payView === 'wallet' ? 'M12 16V4M6 10l6-6 6 6M5 20h14' : 'M12 5v14M6 13l6 6 6-6', tabVault: s.tab === 'vault', tabMoney: s.tab === 'pay' && s.payView === 'wallet',
       payViews: [['pay', 'Pay'], ['wallet', 'Wallet']].map(([id, label]) => { const on = (s.payView || 'pay') === id; return { label, on: on ? 'true' : 'false', bg: on ? '#F2F3F5' : 'transparent', fg: on ? '#0A0B0D' : '#C7CAD1', pick: () => set({ payView: id }) }; }), tabMe: s.tab === 'me',
       tabs: tabDefs.map((t, i) => { const on = s.tab === t.id; const unr = Object.values(s.unread).reduce((a, n) => a + n, 0); const badge = i === 0 && unr > 0 ? String(unr) : t.id === 'me' ? '!' : ''; const o = { ...t, cur: on ? 'page' : 'false', color: on ? '#8FB8FF' : '#FFFFFF', bg: on ? 'rgba(255,255,255,.09)' : 'transparent', sh: 'none', hasBadge: !!badge, badge, pick: () => set({ tab: t.id }) }; for (let k = 0; k < 5; k++) { o['o' + k] = false; o['a' + k] = t.ic === k; } return o; }),
-      folders: [['all', 'All'], ['dm', 'Direct'], ['group', 'Groups'], ['channel', 'Channels']].map(([id, label]) => ({ label,
+      folders: [['all', 'All'], ['dm', 'Direct'], ['group', 'Groups']].map(([id, label]) => ({ label,
         bg: s.folder === id ? '#F2F3F5' : 'transparent', fg: s.folder === id ? '#0A0B0D' : '#8A8F99', bd: s.folder === id ? '#F2F3F5' : 'rgba(255,255,255,.12)', pick: () => set({ folder: id }) })),
       searchOpen: !!s.searchOpen, toggleSearch: () => set({ searchOpen: !s.searchOpen, cq: '' }), cq: s.cq || '', onCq: (e) => set({ cq: e.target.value }), scanPay: () => this.say('Scan a payment QR code: coming next'),
-      chatList, newGroup: () => this.say('New chat, group or channel: coming next'),
+      chatList, newGroup: () => set({ sub: 'newgroup', ng: { name: '', color: 0, sel: {} } }),
       balTotal: s.hideBal ? '•••' : this.eur(s.bal), balSpend: s.hideBal ? '•••' : this.eur(s.bal - (done ? 0 : s.pending)), balXmr: s.hideBal ? '•••' : this.xmr(s.bal),
       conf: s.conf, segs: this.segs(s.conf), confLeft, confText,
       confLine: done ? 'Confirmed · ready to spend' : s.conf + ' of 10 confirmations · ≈ ' + minsLeft + ' min',
@@ -1207,7 +1274,7 @@ class Component extends DCLogic {
       closeAll: () => set({ sub: s.sendFromChat ? 'chat' : null, sendFromChat: false }),
       subTitle: subTitles[s.sub] || '', subSubtitle: subSubs[s.sub] || '',
       subHasAvatar: false, subIsChat: s.sub === 'chat', subNotChat: s.sub !== 'chat',
-      chatCalls: chat.kind !== 'channel', noChatCalls: chat.kind === 'channel',
+      chatCalls: !chat.notAdmin, noChatCalls: !!chat.notAdmin,
       callVoice: () => this.say('Encrypted voice call with ' + chat.name + ': coming next'), callVideo: () => this.say('Encrypted video call with ' + chat.name + ': coming next'),
       attach: () => { set({ plusOpen: false }); this.say('Photos and files: coming next'); },
       plusOpen: !!s.plusOpen, plusRot: s.plusOpen ? 'rotate(45deg)' : 'none', togglePlus: () => set({ plusOpen: !s.plusOpen }), closePlus: () => set({ plusOpen: false }), isDmChat: isDm,
@@ -1216,10 +1283,10 @@ class Component extends DCLogic {
       subIsDeposit: s.sub === 'deposit', subIsWithdraw: s.sub === 'withdraw', subIsSettings: s.sub === 'settings', subIsBackup: s.sub === 'backup',
       subIsPremium: s.sub === 'premium', subIsBusiness: s.sub === 'business',
       chat, chatBg: themesBg[s.theme], messages,
-      chatAction: () => chat.kind === 'group' || chat.kind === 'channel' ? set({ sub: 'info' }) : chat.kind === 'biz' ? set({ sub: 'biz' }) : this.say('Profile of @' + (chat.handle || '')),
-      chatActionLabel: chat.kind === 'group' || chat.kind === 'channel' ? 'Manage group' : 'Profile',
+      chatAction: () => chat.kind === 'group' ? set({ sub: 'info' }) : chat.kind === 'biz' ? set({ sub: 'biz' }) : this.say('Profile of @' + (chat.handle || '')),
+      chatActionLabel: chat.kind === 'group' ? 'Group settings' : 'Profile',
       canWrite, cantWrite: !canWrite, chatIsDm: isDm,
-      readonlyText: chat.kind === 'channel' ? 'Only admins can post in this channel' : 'An admin turned off messages from members',
+      readonlyText: 'Only admins can post in this group',
       showQuickPay: qm > 0 && qm <= s.bal, quickLabel: 'Send €' + this.eur(qm) + ' to @' + (chat.handle || ''),
       quickPay: () => set({ draft: '', draftH: 40, tap: { c: qm, to: chat.handle, mode: 'quick', chatId: s.chatId }, tapStage: 'wait' }),
       draft: s.draft, onDraft: (e) => { const t = e.target; let h = 40; try { const prev = t.style.height; t.style.height = '40px'; h = Math.max(40, Math.min(120, t.scrollHeight + 2)); t.style.height = prev; } catch (_) {} set({ draft: t.value, draftH: h }); },
@@ -1230,10 +1297,29 @@ class Component extends DCLogic {
       saveLabel: s.savedFile ? 'Saved to Files' : 'Save to Files',
       rename: () => this.say('Rename'), changePhoto: () => this.say('Change photo'), invite: () => this.say('Invite link copied'),
       toggleLive: () => set({ live: !s.live }), liveLabel: s.live ? 'End live stream' : 'Start live stream',
-      liveBg: s.live ? 'rgba(255,107,107,.16)' : INK, liveFg: s.live ? '#FF9D9D' : '#0A0B0D',
-      groupToggles: mkToggles([['membersWrite', 'Members can send messages', 'When off, only admins can post'], ['mute', 'Mute notifications', 'Only for you'], ['slowMode', 'Slow mode', 'One message every 30 seconds']]),
+      liveFg: s.live ? '#FF9D9D' : INK,
+      ...gv, gAdmin, gShowMembers: gAdmin || G.list === 'all', subIsNewGroup: s.sub === 'newgroup',
+      gLine: chat.members + ' members · ' + (G.join === 'public' ? 'public' : 'private') + (G.post === 'admins' ? ' · admins post' : ''),
+      slowChips: ['10s', '30s', '1m', '5m'].map((l) => ({ label: l, ...gchip(G.slowT === l), pick: () => setG({ slowT: l }) })),
+      priceChips: [2, 5, 10].map((v) => ({ label: '€' + v + ' / month', ...gchip(G.price === v), pick: () => setG({ price: v }) })),
+      joinOpts: joinDefs.map(([id, label, sub], i) => ({ label, sub, on: G.join === id ? 'true' : 'false', co: G.join === id ? '1' : '0', cs: G.join === id ? '1' : '.5', sep: i ? 'rgba(255,255,255,.06)' : 'transparent', pick: () => setG({ join: id }) })),
+      joinValue: G.join === 'public' ? '@' + gSlug : 'arca.app/g/' + gSlug.slice(0, 6) + '-7f2k', copyJoin: () => this.say(G.join === 'public' ? 'Group name copied' : 'Invite link copied'),
+      potAdd: () => this.say('Chip in to the group pot: coming next'),
+      leaveGroup: () => { set({ sub: null, left: { ...s.left, [s.chatId]: true } }); this.say('You left “' + chat.name + '”'); },
+      ngName: ng.name, onNgName: (e) => set({ ng: { ...this.state.ng, name: e.target.value } }),
+      ngInitials: ngName ? ini(ngName).toUpperCase() : '', ngIconO: ngName ? '0' : '1', ngBase: grad(NGC[ng.color][1]),
+      ngColors: NGC.map(([name, c], i) => ({ name, grad: grad(c), on: ng.color === i ? 'true' : 'false', lo: ng.color === i ? '1' : '0', ring: ng.color === i ? '#F2F3F5' : 'transparent', sc: ng.color === i ? '1' : '.86', pick: () => set({ ng: { ...this.state.ng, color: i } }) })),
+      ngPeople: peopleDefs.filter((d) => d[1] !== 'pretzel').map(([name, handle, color]) => { const on = !!ng.sel[handle]; return { name, handle, grad: grad(color), initial: name[0], on: on ? 'true' : 'false', bg: on ? '#0A84FF' : 'transparent', bd: on ? '#0A84FF' : 'rgba(255,255,255,.28)', co: on ? '1' : '0', cs: on ? '1' : '.4', pick: () => set({ ng: { ...this.state.ng, sel: { ...this.state.ng.sel, [handle]: !on } } }) }; }),
+      ngCount: ngSel.length ? ngSel.length + ' selected' : 'Optional', ngDisabled: ngName ? 'false' : 'true',
+      ngBtnBg: ngName ? '#F2F3F5' : 'rgba(255,255,255,.08)', ngBtnFg: ngName ? '#0A0B0D' : '#6B707C',
+      createGroup: () => {
+        if (!ngName) return this.say('Give the group a name first');
+        const id = 'g' + Date.now();
+        try { window.arcaHaptic && window.arcaHaptic('ok'); } catch (_) {}
+        set({ groups: [{ id, name: ngName, color: NGC[ng.color][1], members: ngSel }, ...s.groups], msgs: { ...s.msgs, [id]: [{ from: 'me', kind: 'note', text: 'You created “' + ngName + '”. Tap the name above for group settings.', time: 'now' }] }, sub: 'chat', chatId: id, ng: { name: '', color: 0, sel: {} } });
+      },
       themes: ['Glass', 'Pine', 'Plum', 'Midnight'].map((l, i) => ({ label: l, bg: i === 0 ? 'rgba(255,255,255,.05)' : themesBg[i], ring: s.theme === i ? ACC : 'rgba(255,255,255,.1)', pick: () => set({ theme: i }) })),
-      members: [['emilis', 'Owner'], ['tomas', 'Admin'], ['greta', 'Member'], ['ruta', 'Member'], ['lukas', 'Member']].map(([n, r]) => ({ name: n === 'emilis' ? handle : n, i: (n === 'emilis' ? handle : n)[0].toUpperCase(), role: r, roleColor: r === 'Member' ? '#7D8390' : ACC })),
+      members: (chat.custom ? [['emilis', 'Owner'], ...chat.custom.members.map((m) => [m, 'Member'])] : [['emilis', gAdmin ? 'Owner' : 'Member'], ['tomas', 'Admin'], ['greta', 'Member'], ['ruta', 'Member'], ['lukas', 'Member']]).map(([n, r], i) => { const nm = n === 'emilis' ? handle : n; const pd = peopleDefs.find((d) => d[1] === n); return { name: nm, i: nm[0].toUpperCase(), role: r, roleColor: r === 'Member' ? '#7D8390' : '#C7CAD1', grad: grad(pd ? pd[2] : '#3F7FD9'), sep: i ? 'rgba(255,255,255,.06)' : 'transparent' }; }),
       recipients, keys, sendTo: s.sendTo, amountShow: s.amount === '' ? '0' : s.amount, amountXmr: this.xmr(amtCents),
       sendDisabled: amtCents <= 0, sendBtnBg: amtCents > 0 ? INK : '#4A4D55',
       confirmSend: () => {
@@ -1308,7 +1394,7 @@ const R = (() => {
   const root = document.getElementById('root');
   let comp, vals, queued = false, g = null;
   const fx = document.getElementById('fx');
-  const DEPTH = { chat: 1, pick: 1, deposit: 1, withdraw: 1, settings: 1, backup: 1, premium: 1, business: 1, tx: 1, info: 2, biz: 2, send: 3, done: 4 };
+  const DEPTH = { newgroup: 1, chat: 1, pick: 1, deposit: 1, withdraw: 1, settings: 1, backup: 1, premium: 1, business: 1, tx: 1, info: 2, biz: 2, send: 3, done: 4 };
   const EASE = 'cubic-bezier(.32,.72,0,1)';
   let prevSub = null, prevTab = null, prevScreen = null, skipAnim = false;
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

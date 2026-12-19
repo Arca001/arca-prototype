@@ -84,7 +84,7 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 
 <!-- ============ WELCOME ============ -->
 <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
-<div style="flex:1;position:relative;display:flex;flex-direction:column;padding:calc(calc(env(safe-area-inset-top,0px) + 12px) + 6px) 28px calc(var(--sab,0px) + 24px);box-sizing:border-box">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;padding:calc(calc(env(safe-area-inset-top,0px) + 20px) + 6px) 28px calc(var(--sab,0px) + 24px);box-sizing:border-box">
 <div style="display:flex;align-items:center;gap:10px">
 <svg width="30" height="30" viewBox="0 0 180 180" aria-hidden="true" style="border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)"><defs><radialGradient id="lgw" cx="0.15" cy="1" r="1.1"><stop offset="0" stop-color="#1D3E86"></stop><stop offset=".45" stop-color="#0E1730"></stop><stop offset="1" stop-color="#090A0F"></stop></radialGradient><linearGradient id="lsw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6E9BFF"></stop><stop offset="1" stop-color="#F2F5FF"></stop></linearGradient></defs><rect width="180" height="180" fill="url(#lgw)"></rect><path d="M54 134 90 48" stroke="url(#lsw)" stroke-width="13" stroke-linecap="round"></path><path d="M90 48l36 86" stroke="#F2F4F8" stroke-width="13" stroke-linecap="round"></path></svg>
 <span style="font-weight:600;letter-spacing:.16em;font-size:13px">ARCA</span>
@@ -102,7 +102,7 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 
 <!-- ============ SCAN ============ -->
 <sc-if value="{{isScan}}" hint-placeholder-val="{{ false }}">
-<div style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(calc(env(safe-area-inset-top,0px) + 12px) + 6px) 28px calc(var(--sab,0px) + 24px);box-sizing:border-box;text-align:center">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(calc(env(safe-area-inset-top,0px) + 20px) + 6px) 28px calc(var(--sab,0px) + 24px);box-sizing:border-box;text-align:center">
 <p style="margin:0;color:#9A9FAB;font-size:12px;letter-spacing:.1em">PAIRING YOUR CARD</p>
 <div style="position:relative;width:240px;height:240px;margin-top:44px;display:flex;align-items:center;justify-content:center">
 <div class="ring" style="position:absolute;width:200px;height:200px;border-radius:50%;border:1.5px solid #9DB2FF"></div>
@@ -127,8 +127,8 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 
 <!-- ============ USERNAME ============ -->
 <sc-if value="{{isUsername}}" hint-placeholder-val="{{ false }}">
-<div style="flex:1;position:relative;display:flex;flex-direction:column;padding:calc(calc(env(safe-area-inset-top,0px) + 12px) + 6px) 24px calc(var(--sab,0px) + 24px);box-sizing:border-box">
-<div role="status" aria-label="Card paired" class="note" style="position:absolute;top:calc(calc(env(safe-area-inset-top,0px) + 12px) + 6px);left:50%;width:212px;margin-left:-106px;height:52px;border-radius:26px;background:#1F2025;border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 36px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;z-index:5;pointer-events:none"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="#0A84FF"></circle><path d="M7.200 12.400l3.300 3.400 6.300-7.400" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"></path></svg>Card paired</div>
+<div style="flex:1;position:relative;display:flex;flex-direction:column;padding:calc(calc(env(safe-area-inset-top,0px) + 20px) + 6px) 24px calc(var(--sab,0px) + 24px);box-sizing:border-box">
+<div role="status" aria-label="Card paired" class="note" style="position:absolute;top:calc(calc(env(safe-area-inset-top,0px) + 20px) + 6px);left:50%;width:212px;margin-left:-106px;height:52px;border-radius:26px;background:#1F2025;border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 36px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;z-index:5;pointer-events:none"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="#0A84FF"></circle><path d="M7.200 12.400l3.300 3.400 6.300-7.400" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"></path></svg>Card paired</div>
 <div style="height:90px;flex:none"></div>
 <h2 style="margin:0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.025em;text-align:center">Pick your username</h2>
 <p style="margin:8px 0 0;color:#9A9FAB;font-size:15px;text-align:center">No real name needed.</p>
@@ -147,7 +147,7 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 
 <!-- ============ LOCK ============ -->
 <sc-if value="{{isLock}}" hint-placeholder-val="{{ false }}">
-<div style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(calc(env(safe-area-inset-top,0px) + 12px) + 24px) 28px calc(var(--sab,0px) + 24px);box-sizing:border-box;text-align:center">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(calc(env(safe-area-inset-top,0px) + 20px) + 24px) 28px calc(var(--sab,0px) + 24px);box-sizing:border-box;text-align:center">
 <span class="g" style="width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
 <h2 style="margin:22px 0 0;font-size:26px;font-weight:700;letter-spacing:-.02em">Arca is locked</h2>
 <p style="margin:10px 0 0;color:#9A9FAB;line-height:1.5;max-width:290px">Chats, wallet and files are encrypted. Only your card can unlock them.</p>
@@ -167,7 +167,7 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 <div style="flex:1;position:relative;display:flex;flex-direction:column;min-height:0;will-change:transform,opacity;animation:{{appAnim}}">
 
 <!-- header -->
-<div style="display:flex;align-items:center;gap:8px;padding:calc(calc(env(safe-area-inset-top,0px) + 12px) + 2px) 16px 10px">
+<div style="display:flex;align-items:center;gap:8px;padding:calc(calc(env(safe-area-inset-top,0px) + 20px) + 2px) 16px 10px">
 <h2 style="flex:1;margin:0 0 0 4px;font-size:30px;font-weight:700;letter-spacing:-.03em">{{tabTitle}}</h2>
 <sc-if value="{{tabChats}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{newGroup}}" aria-label="New chat" style="width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
@@ -422,7 +422,7 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(90% 34% at 100% 0%,rgba(50,110,230,.16),transparent 70%),linear-gradient(180deg,rgba(150,165,190,.05),transparent 36%);pointer-events:none"></div>
 <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(100% 50% at 0% 100%,rgba(50,110,230,.18),transparent 60%);pointer-events:none"></div>
 <sc-if value="{{subIsChat}}" hint-placeholder-val="{{ false }}">
-<div style="position:relative;z-index:2;display:flex;align-items:center;padding:calc(calc(env(safe-area-inset-top,0px) + 12px) + 2px) 8px 4px">
+<div style="position:relative;z-index:2;display:flex;align-items:center;padding:calc(calc(env(safe-area-inset-top,0px) + 20px) + 2px) 8px 4px">
 <button onClick="{{back}}" aria-label="Back" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button>
 <span style="width:44px;flex:none"></span>
 <button onClick="{{chatAction}}" aria-label="{{chatActionLabel}}" style="flex:1;min-width:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:0;padding:0">
@@ -437,7 +437,7 @@ button{transition:transform .14s ease,opacity .14s ease}button:active{transform:
 </div>
 </sc-if>
 <sc-if value="{{subNotChat}}" hint-placeholder-val="{{ true }}">
-<div style="position:relative;display:flex;align-items:center;gap:10px;padding:calc(calc(env(safe-area-inset-top,0px) + 12px) + 2px) 14px 10px">
+<div style="position:relative;display:flex;align-items:center;gap:10px;padding:calc(calc(env(safe-area-inset-top,0px) + 20px) + 2px) 14px 10px">
 <button onClick="{{back}}" aria-label="Back" style="width:40px;height:40px;border:0;border-radius:20px;background:transparent;display:flex;align-items:center;justify-content:center;flex:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button>
 <sc-if value="{{subHasAvatar}}" hint-placeholder-val="{{ false }}"><span style="width:38px;height:38px;border-radius:19px;background:{{chat.tint}};border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:600;color:{{chat.color}};font-size:14px;flex:none">{{chat.initials}}</span></sc-if>
 <span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-weight:700;font-size:20px;letter-spacing:-.02em">{{subTitle}}</span><span style="font-size:12px;color:#9A9FAB">{{subSubtitle}}</span></span>

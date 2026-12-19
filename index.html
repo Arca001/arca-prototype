@@ -1466,7 +1466,7 @@ const R = (() => {
     let framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
     const KEASE = 'cubic-bezier(.25,.8,.3,1)', KDUR = 320;
     let K = 0; try { K = +(localStorage.getItem('arcaK') || 0) || 0; } catch (e) {}
-    let baseVV = vv.height, open = false, clearT = 0, pinUntil = 0;
+    let skip = false, baseVV = vv.height, open = false, clearT = 0, pinUntil = 0;
     window.__hidTop = 0; window.__hidBot = 0;
     const fullH = () => Math.max(screen.height, innerHeight);
     const restVisible = () => sa ? fullH() : baseVV;
@@ -1483,13 +1483,13 @@ const R = (() => {
       if (framed) return framedFit();
       if (!open) { baseVV = vv.height; rest(false); return; }
       const k = baseVV - vv.height;
-      if (k > 80) { if (Math.abs(k - K) > 1) { K = k; try { localStorage.setItem('arcaK', String(Math.round(k))); } catch (e) {} raise(k, true); } }
+      if (k > 80) { if (Math.abs(k - K) > 1 || skip) { K = k; if (skip) return; try { localStorage.setItem('arcaK', String(Math.round(k))); } catch (e) {} raise(k, true); } }
       app.style.top = (vv.offsetTop > 1 ? vv.offsetTop : 0) + 'px'; };
     vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV);
     window.addEventListener('pageshow', () => { if (!open) rest(false); }); window.addEventListener('orientationchange', () => setTimeout(() => { if (!open) { baseVV = vv.height; rest(false); } }, 300));
     rest(false); [80, 400].forEach(t => setTimeout(() => { if (!open) { baseVV = vv.height; rest(false); } }, t));
-    root.addEventListener('focusin', e => { if (!isF(e.target)) return; const was = open; open = true; if (framed) return void [0, 150, 400].forEach(t => setTimeout(framedFit, t)); if (was) return; const kp = K || (iOS ? Math.round(screen.height * 0.335) : 0); if (kp) raise(kp, true); });
-    root.addEventListener('focusout', () => setTimeout(() => { if (isF(document.activeElement)) return; open = false; if (framed) return framedFit(); rest(true); pin(); }, 40));
+    root.addEventListener('focusin', e => { if (!isF(e.target)) return; const was = open; open = true; if (framed) return void [0, 150, 400].forEach(t => setTimeout(framedFit, t)); skip = !!root.querySelector('nav') && !e.target.closest('[data-composer]') && e.target.id !== 'draft' && e.target.getBoundingClientRect().bottom < restVisible() * 0.5; if (was || skip) return; const kp = K || (iOS ? Math.round(screen.height * 0.335) : 0); if (kp) raise(kp, true); });
+    root.addEventListener('focusout', () => setTimeout(() => { if (isF(document.activeElement)) return; open = false; if (framed) return framedFit(); if (skip) { skip = false; return; } rest(true); pin(); }, 40));
     document.addEventListener('touchstart', e => { if (e.touches.length !== 3) return; let d = document.getElementById('diag'); if (d) return void d.remove(); d = document.createElement('div'); d.id = 'diag'; d.style.cssText = 'position:absolute;inset:0;z-index:9999;background:rgba(0,0,0,.82);color:#fff;font:12px/1.5 ui-monospace,monospace;overflow:hidden'; const r = app.getBoundingClientRect(); const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;height:env(safe-area-inset-top,0px);width:env(safe-area-inset-bottom,0px)'; app.appendChild(probe); const sat = probe.offsetHeight, sab = probe.offsetWidth; probe.remove(); let h = ''; for (let y = 0; y <= r.height; y += 100) h += '<div style="position:absolute;left:0;right:0;top:' + y + 'px;border-top:1px solid #4af"><span style="position:absolute;right:6px;top:0;color:#4af">' + y + '</span></div>'; h += '<div style="position:absolute;left:0;right:0;bottom:0;border-bottom:3px solid #f55"><span style="position:absolute;left:6px;bottom:2px;color:#f55">app bottom ' + Math.round(r.height) + '</span></div>'; const cy = Math.round(r.height / 2); h += '<div style="position:absolute;left:50%;top:' + cy + 'px;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center">TAP</div>'; h += '<div id="diagt" style="position:absolute;left:14px;right:60px;top:110px">v41 sa ' + (sa ? 1 : 0) + ' sh ' + screen.height + ' ih ' + innerHeight + ' ch ' + document.documentElement.clientHeight + ' vvh ' + Math.round(vv.height) + ' vvo ' + Math.round(vv.offsetTop) + ' sy ' + Math.round(scrollY) + ' app ' + Math.round(r.top) + '/' + Math.round(r.height) + ' sat ' + sat + ' sab ' + sab + ' K ' + K + '<br>target y ' + cy + '<br><span id="diagp">tap the circle</span></div>'; d.innerHTML = h; d.addEventListener('touchstart', ev => { if (ev.touches.length !== 1) return; const t = ev.touches[0]; document.getElementById('diagp').textContent = 'tap y ' + Math.round(t.clientY) + ' page ' + Math.round(t.pageY) + ' screen ' + Math.round(t.screenY) + ' diff ' + Math.round(t.clientY - cy); }, { passive: true }); app.appendChild(d); }, { passive: true });
     // focus a field ourselves so iOS sees it above the keyboard line and does not pan the page
     let ts = null;

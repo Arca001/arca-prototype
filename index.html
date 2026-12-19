@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#06070A">
+<title>Arca</title>
+<meta name="claude:search" content="A clickable phone app prototype called Arca that joins private messaging and payments. You pair an NFC card, pick a username, chat in direct messages, groups and channels, send euros backed by Monero with a confirmation progress bar, keep encrypted files and manage a crypto wallet. Dark glass look with a floating tab bar, sized to fill a phone screen like a native iPhone app.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070A}
+a{color:#9DB2FF}a:hover{color:#BCCAFF}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+textarea::placeholder{color:#7D8390}
+.key:active{background:rgba(255,255,255,.1)}
+@keyframes noteIn{from{transform:translate3d(0,-130px,0) scale(.9);opacity:0}to{transform:translate3d(0,0,0) scale(1);opacity:1}}
+@keyframes noteOut{from{transform:translate3d(0,0,0) scale(1);opacity:1}to{transform:translate3d(0,-130px,0) scale(.92);opacity:0}}
+.note{will-change:transform,opacity;animation:noteIn .8s cubic-bezier(.22,1.12,.36,1) .3s both,noteOut .7s cubic-bezier(.5,0,.75,0) 3.4s forwards}
+.grp{background:rgba(255,255,255,.055);border-radius:20px}
+@keyframes helloIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes helloOut{to{opacity:0;transform:scale(1.04)}}
+@keyframes helloUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes appIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes ringDraw{from{stroke-dashoffset:302}to{stroke-dashoffset:0}}
+@keyframes menuIn{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+input::placeholder{color:#7D8390}
+.scroll::-webkit-scrollbar{width:0;height:0}
+.g{background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.035) 60%);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.25);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.bar{background:rgba(20,22,28,.72);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.5);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.row{border-bottom:1px solid rgba(255,255,255,.06)}
+.mono{font-family:'SF Mono',ui-monospace,'Geist Mono',monospace}
+@keyframes ring{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.ring{animation:ring 1.8s ease-out infinite}
+.lg{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.04) 60%,rgba(255,255,255,.07));backdrop-filter:blur(12px) saturate(190%) brightness(1.08);-webkit-backdrop-filter:blur(12px) saturate(190%) brightness(1.08);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 18px rgba(255,255,255,.05),0 12px 30px rgba(0,0,0,.45)}
+.card{isolation:isolate;background:linear-gradient(135deg,#2b2d34 0%,#0e0f12 55%,#1c1e25 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 88% -12%,rgba(157,178,255,.22),transparent 55%);pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px);pointer-events:none}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes tapPulse{0%{transform:scale(.62);opacity:.7}100%{transform:scale(1.3);opacity:0}}
+@keyframes cardFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-9px) rotate(-5deg)}}
+@keyframes cardRead{0%{transform:translateY(0) rotate(-8deg)}100%{transform:translateY(-40px) rotate(0deg) scale(.94)}}
+@keyframes shine{0%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+.tapRing{animation:tapPulse 2.1s ease-out infinite}
+.tapShine{animation:shine 1s ease-in-out infinite}
+.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both}
+@media (prefers-reduced-motion: reduce){.ring,.tapRing,.tapShine{animation:none;opacity:.35}.pop{animation:none}}
+</style>
+
+<style>
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}[role=status][data-exit]{animation:toastIn .28s cubic-bezier(.32,.72,0,1)}
+[data-sub]{touch-action:pan-y}[role=dialog]{touch-action:none}
+html,body{height:100%;margin:0;background:#06070A;overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;touch-action:manipulation;-webkit-text-size-adjust:100%}
+#app{--cb:calc(env(safe-area-inset-bottom,0px) + 12px)}#app.kb{--cb:8px}
+body{background:linear-gradient(90deg,rgb(14,26,50) 0%,rgb(12,21,41) 14%,rgb(10,17,31) 28%,rgb(8,13,22) 42%,rgb(7,8,13) 56%,#06070A 64%)}
+#app{position:fixed;inset:0;height:100dvh;display:flex;justify-content:center;background:#06070A;overflow:hidden}
+.scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#app>div{width:100%;max-width:440px;height:100%}
+@media (min-width:520px){#app>div{border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06)}}
+a{text-decoration:none}
+*{-webkit-tap-highlight-color:transparent}
+button{transition:transform .14s ease,opacity .14s ease}button:active{transform:scale(.97);opacity:.85}
+#fx{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',Inter,system-ui,sans-serif;color:#F2F3F5;font-size:15px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;pointer-events:none;z-index:45;overflow:hidden}
+</style>
+</head>
+<body>
+<div id="app"><div id="root"></div><div id="fx"></div><div id="sent" style="position:fixed;left:0;top:0;width:1px;height:100%;pointer-events:none;opacity:0"></div><div id="dbg" style="position:absolute;left:12px;bottom:78px;z-index:999;font:11px/1.3 ui-monospace,monospace;color:#8a90a0;pointer-events:none;display:none"></div></div>
+<template id="tpl">
+<div style="width:100%;height:100%;position:relative;overflow:hidden;background:#06070A;color:#F2F3F5;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:15px;letter-spacing:-.01em;display:flex;flex-direction:column">
+
+<!-- ambient light: steel on top, ocean blue at the bottom -->
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(90% 34% at 100% 0%,rgba(50,110,230,.16),transparent 70%),linear-gradient(180deg,rgba(150,165,190,.05),transparent 36%);pointer-events:none"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(100% 50% at 0% 100%,rgba(50,110,230,.20),transparent 60%);pointer-events:none"></div>
+
+<!-- ============ WELCOME ============ -->
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 6px) 28px calc(env(safe-area-inset-bottom,0px) + 24px);box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:10px">
+<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="3" y="6" width="22" height="16" rx="3.5" stroke="#F2F3F5" stroke-width="1.6"></rect><rect x="7" y="11" width="6" height="5" rx="1.2" stroke="#9DB2FF" stroke-width="1.4"></rect></svg>
+<span style="font-weight:600;letter-spacing:.16em;font-size:13px">ARCA</span>
+</div>
+<div style="flex:1"></div>
+<h1 style="margin:0;font-size:38px;line-height:1.08;font-weight:700;letter-spacing:-.03em">The most private way to chat and pay.</h1>
+<p style="margin:16px 0 0;color:#9A9FAB;line-height:1.5;font-size:16px">Even with your phone in hand, no one gets in without your card. No number, no email, no ID.</p>
+<div style="margin-top:36px;display:flex;flex-direction:column;gap:10px">
+<button onClick="{{orderCard}}" style="height:52px;border:0;border-radius:26px;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:17px">Order Arca Card</button>
+<button onClick="{{startScan}}" class="g" style="height:52px;border-radius:26px;font-weight:500;font-size:17px">Connect your card</button>
+</div>
+<p style="margin:20px 0 0;font-size:12px;color:#7D8390;text-align:center">Open source · Non-custodial · No fees</p>
+</div>
+</sc-if>
+
+<!-- ============ SCAN ============ -->
+<sc-if value="{{isScan}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 6px) 28px calc(env(safe-area-inset-bottom,0px) + 24px);box-sizing:border-box;text-align:center">
+<p style="margin:0;color:#9A9FAB;font-size:12px;letter-spacing:.1em">PAIRING YOUR CARD</p>
+<div style="position:relative;width:240px;height:240px;margin-top:44px;display:flex;align-items:center;justify-content:center">
+<div class="ring" style="position:absolute;width:200px;height:200px;border-radius:50%;border:1.5px solid #9DB2FF"></div>
+<div class="g" style="width:204px;height:128px;border-radius:16px;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 48px rgba(0,0,0,.6)">
+<div style="position:absolute;left:18px;top:44px;width:34px;height:26px;border-radius:6px;background:linear-gradient(135deg,#D5DAE4,#8E95A4)"></div>
+<span style="position:absolute;left:18px;bottom:14px;font-size:11px;letter-spacing:.2em;color:#F2F3F5">ARCA</span>
+<span class="mono" style="position:absolute;right:16px;bottom:14px;font-size:10px;color:#9A9FAB">ARC-7F2</span>
+</div>
+</div>
+<h2 style="margin:36px 0 0;font-size:24px;font-weight:700;letter-spacing:-.02em">{{scanTitle}}</h2>
+<p style="margin:10px 0 0;color:#9A9FAB;line-height:1.5;max-width:300px">{{scanText}}</p>
+<div style="margin-top:28px;width:160px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" role="img" aria-label="{{scanAria}}">
+<sc-for list="{{scanSteps}}" as="s" hint-placeholder-count="3"><span style="height:4px;border-radius:2px;background:{{s.color}};transition:background .3s"></span></sc-for>
+</div>
+<p style="margin:14px 0 0;font-size:13px;color:#9A9FAB;min-height:18px">{{scanStatus}}</p>
+<div style="flex:1"></div>
+<sc-if value="{{scanIdle}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{runScan}}" style="width:100%;height:52px;border:0;border-radius:26px;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:17px">Simulate card tap</button>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- ============ USERNAME ============ -->
+<sc-if value="{{isUsername}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 6px) 24px calc(env(safe-area-inset-bottom,0px) + 24px);box-sizing:border-box">
+<div role="status" aria-label="Card paired" class="note" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;width:212px;margin-left:-106px;height:52px;border-radius:26px;background:#1F2025;border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 36px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;z-index:5;pointer-events:none"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="#0A84FF"></circle><path d="M7.200 12.400l3.300 3.400 6.300-7.400" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"></path></svg>Card paired</div>
+<div style="height:90px;flex:none"></div>
+<h2 style="margin:0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.025em;text-align:center">Pick your username</h2>
+<p style="margin:8px 0 0;color:#9A9FAB;font-size:15px;text-align:center">No real name needed.</p>
+<label for="un" style="position:absolute;left:-9999px">Username</label>
+<div style="margin-top:32px;display:flex;align-items:center;height:50px;border-radius:25px;padding:0 14px 0 18px;background:rgba(255,255,255,.05);border:1px solid {{userRing}};transition:border-color .2s">
+<span style="color:#6B7080;font-size:17px">@</span>
+<input id="un" enterkeyhint="go" value="{{username}}" onChange="{{onUser}}" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:17px;font-weight:400;margin-left:2px">
+<sc-if value="{{userGood}}" hint-placeholder-val="{{ false }}"><svg class="pop" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Available" style="flex:none"><circle cx="12" cy="12" r="11" fill="#0A84FF"></circle><path d="M7.200 12.400l3.300 3.400 6.300-7.400" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+</div>
+<p style="margin:12px 6px 0;font-size:13px;color:{{userHintColor}};text-align:center">{{userHint}}</p>
+<div style="flex:3"></div>
+<p style="margin:0 0 14px;font-size:14px;color:#7D8390;text-align:center">You can change it later in Profile.</p>
+<button onClick="{{finishOnboarding}}" disabled="{{userInvalid}}" style="height:56px;border:0;border-radius:28px;background:{{userBtnBg}};color:#0A0B0D;font-weight:600;font-size:18px;flex:none">Continue</button>
+</div>
+</sc-if>
+
+<!-- ============ LOCK ============ -->
+<sc-if value="{{isLock}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 28px calc(env(safe-area-inset-bottom,0px) + 24px);box-sizing:border-box;text-align:center">
+<span class="g" style="width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<h2 style="margin:22px 0 0;font-size:26px;font-weight:700;letter-spacing:-.02em">Arca is locked</h2>
+<p style="margin:10px 0 0;color:#9A9FAB;line-height:1.5;max-width:290px">Chats, wallet and files are encrypted. Only your card can unlock them.</p>
+<div style="position:relative;width:180px;height:180px;margin-top:48px;display:flex;align-items:center;justify-content:center">
+<div class="ring" style="position:absolute;width:150px;height:150px;border-radius:50%;border:1.5px solid #9DB2FF"></div>
+<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#9DB2FF" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 8.5a8 8 0 0 1 0 7"></path><path d="M9.5 6.5a12 12 0 0 1 0 11"></path><path d="M13 4.5a16 16 0 0 1 0 15"></path></svg>
+</div>
+<p style="margin:14px 0 0;color:#C7CAD1">Hold your card near the top of your phone</p>
+<div style="flex:1"></div>
+<button onClick="{{unlock}}" style="width:100%;height:52px;border:0;border-radius:26px;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:17px">Simulate card tap</button>
+<p style="margin:14px 0 0;font-size:12px;color:#7D8390">Auto-lock: {{lockLabel}}</p>
+</div>
+</sc-if>
+
+<!-- ============ APP ============ -->
+<sc-if value="{{isApp}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;min-height:0;will-change:transform,opacity;animation:{{appAnim}}">
+
+<!-- header -->
+<div style="display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 2px) 16px 10px">
+<h2 style="flex:1;margin:0 0 0 4px;font-size:30px;font-weight:700;letter-spacing:-.03em">{{tabTitle}}</h2>
+<sc-if value="{{tabChats}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{newGroup}}" aria-label="New chat" style="width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</sc-if>
+<sc-if value="{{tabPayAny}}" hint-placeholder-val="{{ false }}">
+<div role="tablist" aria-label="Pay or wallet" style="display:flex;height:40px;padding:3px;border-radius:20px;background:rgba(255,255,255,.1);box-sizing:border-box;flex:none;margin-right:2px">
+<sc-for list="{{payViews}}" as="pv" hint-placeholder-count="2">
+<button onClick="{{pv.pick}}" role="tab" aria-selected="{{pv.on}}" style="height:34px;padding:0 18px;border:0;border-radius:17px;background:{{pv.bg}};color:{{pv.fg}};font-size:15.5px;font-weight:600;transition:background .2s,color .2s">{{pv.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{tabVault}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{startFolder}}" aria-label="New folder" style="width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7ZM12 11v5M9.500 13.500h5"></path></svg></button>
+<button onClick="{{vaultAdd}}" aria-label="Add file" style="width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</sc-if>
+<button onClick="{{goLock}}" aria-label="Lock now" style="width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.9" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></button>
+</div>
+
+<div class="scroll" style="flex:1;overflow-y:auto;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 100px)">
+
+<!-- CHATS TAB -->
+<sc-if value="{{tabChats}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px;min-height:calc(100% + 54px)">
+<label for="search" style="position:absolute;left:-9999px">Search</label>
+<div data-pull="1" style="display:flex;align-items:center;gap:8px;height:40px;border-radius:20px;padding:0 14px;background:rgba(255,255,255,.07);flex:none">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9FAB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input id="search" value="{{cq}}" onChange="{{onCq}}" placeholder="Search" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px">
+</div>
+<div style="display:flex;gap:6px">
+<sc-for list="{{folders}}" as="f" hint-placeholder-count="4">
+<button onClick="{{f.pick}}" style="height:30px;padding:0 13px;border-radius:15px;border:1px solid {{f.bd}};background:{{f.bg}};color:{{f.fg}};font-size:13px;font-weight:500">{{f.label}}</button>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{chatList}}" as="c" hint-placeholder-count="5">
+<button onClick="{{c.open}}" style="display:flex;align-items:center;gap:12px;padding:0;border:0;background:transparent;text-align:left;width:100%">
+<span style="width:58px;height:58px;border-radius:29px;background:{{c.grad}};display:flex;align-items:center;justify-content:center;font-weight:600;font-size:20px;color:#fff;flex:none">{{c.initials}}</span>
+<span class="row" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:15px 0">
+<span style="display:flex;align-items:center;gap:6px"><span style="font-weight:600;font-size:17px">{{c.name}}</span><span style="font-size:12px;color:#9A9FAB">{{c.kindLabel}}</span><span style="flex:1"></span><span style="font-size:13px;color:#7D8390">{{c.time}}</span></span>
+<span style="display:flex;align-items:center;gap:8px"><span style="flex:1;color:#9A9FAB;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.last}}</span>
+<sc-if value="{{c.hasUnread}}" hint-placeholder-val="{{ false }}"><span style="min-width:20px;height:20px;border-radius:10px;background:#8FB8FF;color:#0A0B0D;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px;box-sizing:border-box">{{c.unread}}</span></sc-if>
+</span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- PAY TAB -->
+<sc-if value="{{tabPayAny}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column">
+<div class="card" style="position:relative;height:172px;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.28);flex:none">
+<span style="position:absolute;left:20px;top:18px;font-weight:700;letter-spacing:.18em;font-size:13px;color:rgba(255,255,255,.85);z-index:1">ARCA</span>
+<span style="position:absolute;right:20px;top:18px;font-size:12.5px;color:rgba(255,255,255,.55);z-index:1">@{{handle}}</span>
+<span aria-hidden="true" style="position:absolute;left:20px;top:52px;width:34px;height:26px;border-radius:5px;background:linear-gradient(135deg,#dfe1e6,#8d9099);opacity:.6;z-index:1"></span>
+<p style="position:absolute;left:20px;bottom:18px;margin:0;font-size:44px;line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;z-index:1">€{{balInt}}<span style="color:rgba(255,255,255,.4)">{{balDec}}</span></p>
+<span style="position:absolute;right:20px;bottom:22px;font-size:13px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;z-index:1">{{balXmr}} XMR</span>
+</div>
+<div style="display:flex;gap:10px;margin-top:16px">
+<button onClick="{{payBtn1}}" style="flex:1;height:46px;border-radius:23px;border:0;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:16px;padding:0"><span data-swaptext="1" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0B0D" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{payIcon1}}"></path></svg>{{payLabel1}}</span></button>
+<button onClick="{{payBtn2}}" style="flex:1;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.09);font-weight:600;font-size:16px;padding:0"><span data-swaptext="1" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{payIcon2}}"></path></svg>{{payLabel2}}</span></button>
+</div>
+<sc-if value="{{tabPay}}" hint-placeholder-val="{{ true }}">
+<div data-swap="1" style="display:flex;flex-direction:column">
+<p style="margin:14px 2px 0;display:flex;gap:18px;font-size:13.5px;color:#8A8F99"><span>In · Dec <b style="color:#F2F3F5;font-weight:600">€{{recvTotal}}</b></span><span>Out · Dec <b style="color:#F2F3F5;font-weight:600">€{{sentTotal}}</b></span></p>
+<div style="display:flex;align-items:center;margin:18px 2px 4px">
+<span style="flex:1;font-size:19px;font-weight:600;letter-spacing:-.02em">Activity</span>
+<div style="display:flex;gap:4px">
+<sc-for list="{{txTabs}}" as="tt" hint-placeholder-count="3">
+<button onClick="{{tt.pick}}" aria-pressed="{{tt.on}}" style="height:28px;padding:0 11px;border-radius:14px;border:1px solid {{tt.bd}};background:{{tt.bg}};color:{{tt.fg}};font-size:12.5px;font-weight:500">{{tt.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{txs}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.open}}" class="row" style="width:100%;display:flex;align-items:center;gap:13px;padding:10px 0;border-top:0;border-left:0;border-right:0;background:transparent;text-align:left">
+<span style="position:relative;width:40px;height:40px;border-radius:20px;background:{{t.grad}};display:flex;align-items:center;justify-content:center;font-weight:600;font-size:{{t.fs}};color:#fff;flex:none">{{t.initials}}
+<sc-if value="{{t.hasRing}}" hint-placeholder-val="{{ false }}"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;left:-4px;top:-4px;transform:rotate(-90deg)"><circle cx="24" cy="24" r="22.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2"></circle><circle cx="24" cy="24" r="22.5" fill="none" stroke="#8FB8FF" stroke-width="2" stroke-linecap="round" stroke-dasharray="{{t.ringDash}}"></circle></svg></sc-if>
+</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-weight:500;font-size:15.5px">{{t.name}}</span><span style="font-size:13px;color:#8A8F99">{{t.sub}}</span></span>
+<span style="font-weight:500;font-size:15.5px;color:{{t.amtColor}};font-variant-numeric:tabular-nums">{{t.amount}}</span>
+</button>
+</sc-for>
+<button onClick="{{seeAll}}" style="width:100%;height:44px;border:0;background:transparent;color:#8A8F99;font-size:14px;font-weight:500">See all</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{tabMoney}}" hint-placeholder-val="{{ false }}">
+<div data-swap="1" style="display:flex;flex-direction:column;gap:14px;margin-top:16px">
+
+<div>
+<p style="margin:4px 2px 10px;font-size:19px;font-weight:600;letter-spacing:-.02em">Balances</p>
+<div class="g" style="border-radius:18px;padding:14px 14px 0">
+<div style="display:flex;gap:3px;height:7px" role="img" aria-label="Share of each asset in your wallet">
+<sc-for list="{{alloc}}" as="al" hint-placeholder-count="3"><span style="flex:{{al.w}} 0 0;border-radius:4px;background:{{al.c}}"></span></sc-for>
+</div>
+<div style="margin-top:4px">
+<sc-for list="{{assets}}" as="a" hint-placeholder-count="5">
+<button onClick="{{a.open}}" class="row" style="width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:0;border-top:0;border-left:0;border-right:0;background:transparent;text-align:left">
+<span style="width:8px;height:8px;border-radius:4px;background:{{a.dot}};flex:none"></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-weight:500">{{a.name}}</span><span style="font-size:12px;color:#7D8390;font-variant-numeric:tabular-nums">{{a.qty}}</span></span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span style="font-weight:500;font-variant-numeric:tabular-nums">{{a.eur}}</span><span style="font-size:12px;color:#7D8390;font-variant-numeric:tabular-nums">{{a.pct}}</span></span>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5C616D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-left:2px"><path d="m9 5 7 7-7 7"></path></svg>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+<div class="g" style="border-radius:18px;padding:0 14px">
+<div style="display:flex;align-items:center;gap:12px;min-height:60px">
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:500;font-size:15px">Auto-convert to Monero</span>
+<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleChoose}}" aria-expanded="{{chooseOpen}}" style="margin-top:2px;padding:0;height:22px;border:0;background:transparent;color:#9DB2FF;font-size:12px;font-weight:500;display:flex;align-items:center;gap:3px">{{chooseLabel}}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#9DB2FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:{{chooseRot}};transition:transform .2s"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
+<sc-if value="{{autoOff}}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:12px;color:#9A9FAB;margin-top:2px">Off · Monero balance only</span></sc-if>
+</span>
+<button onClick="{{toggleAuto}}" role="switch" aria-checked="{{autoXmr}}" aria-label="Auto-convert to Monero" style="width:42px;height:25px;border-radius:13px;border:0;background:{{autoBg}};position:relative;flex:none"><span style="position:absolute;top:2px;left:{{autoKnob}};width:21px;height:21px;border-radius:11px;background:#fff;transition:left .2s"></span></button>
+</div>
+<sc-if value="{{showChoose}}" hint-placeholder-val="{{ false }}">
+<div style="border-top:1px solid rgba(255,255,255,.06);padding:4px 0 6px">
+<p style="margin:8px 0 2px;font-size:12px;color:#9A9FAB">Choose which currencies to use for payments</p>
+<sc-for list="{{srcRows}}" as="sr" hint-placeholder-count="4">
+<button onClick="{{sr.toggle}}" role="checkbox" aria-checked="{{sr.on}}" style="width:100%;display:flex;align-items:center;gap:10px;min-height:42px;padding:0;border:0;background:transparent;text-align:left">
+<span style="width:8px;height:8px;border-radius:4px;background:{{sr.dot}};flex:none"></span>
+<span style="flex:1;font-size:15px">{{sr.name}}</span>
+<span style="font-size:13px;color:#7D8390;font-variant-numeric:tabular-nums">{{sr.eur}}</span>
+<span style="width:22px;height:22px;border-radius:11px;border:1.5px solid {{sr.ring}};background:{{sr.fill}};display:flex;align-items:center;justify-content:center;flex:none"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{sr.tick}}" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<p style="margin:0 4px;font-size:12px;color:#7D8390;line-height:1.45">Keys live only on your card. Arca never holds your funds and charges no fees.</p>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- FILES TAB -->
+<sc-if value="{{tabVault}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<label for="vsearch" style="position:absolute;left:-9999px">Search files</label>
+<div style="display:flex;align-items:center;gap:8px;height:40px;border-radius:20px;padding:0 14px;background:rgba(255,255,255,.07);flex:none">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9FAB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.500-3.500"></path></svg>
+<input id="vsearch" value="{{vq}}" onChange="{{onVq}}" placeholder="Search files" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px">
+</div>
+<sc-if value="{{inFolder}}" hint-placeholder-val="{{ false }}">
+<div data-fold="1" style="display:flex;align-items:center;gap:6px;margin:-2px 0 -6px">
+<button onClick="{{vaultUp}}" style="height:36px;padding:0 10px 0 0;border:0;background:transparent;display:flex;align-items:center;gap:2px;font-size:16px;color:#8FB8FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FB8FF" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>Files</button>
+<span style="flex:1;font-weight:600;font-size:19px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right">{{vaultTitle}}</span>
+</div>
+</sc-if>
+<sc-if value="{{namingFolder}}" hint-placeholder-val="{{ false }}">
+<div class="grp" style="display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px">
+<label for="nf" style="position:absolute;left:-9999px">Folder name</label>
+<input id="nf" value="{{folderName}}" onChange="{{onFolderName}}" placeholder="Folder name" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;font-size:16px">
+<button onClick="{{cancelFolder}}" style="height:36px;padding:0 10px;border:0;background:transparent;color:#9A9FAB;font-size:15px">Cancel</button>
+<button onClick="{{createFolder}}" style="height:36px;padding:0 16px;border-radius:18px;border:0;background:#0A84FF;color:#fff;font-weight:600;font-size:15px">Create</button>
+</div>
+</sc-if>
+<sc-if value="{{hasFolders}}" hint-placeholder-val="{{ true }}">
+<div data-fold="1" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding:4px 0 2px">
+<sc-for list="{{vaultFolders}}" as="fd" hint-placeholder-count="3">
+<button onClick="{{fd.open}}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;min-width:0">
+<svg width="74" height="60" viewBox="0 0 74 60" aria-hidden="true"><defs><linearGradient id="fg{{fd.gid}}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB4FF"></stop><stop offset="1" stop-color="#3D82E6"></stop></linearGradient></defs><path d="M4 12a8 8 0 0 1 8-8h14.500a6 6 0 0 1 4.600 2.200l2.600 3.100a4 4 0 0 0 3.100 1.400H62a8 8 0 0 1 8 8V16H4z" fill="#3A76D6"></path><rect x="4" y="13" width="66" height="43" rx="8" fill="url(#fg{{fd.gid}})"></rect><rect x="4" y="13" width="66" height="1.500" fill="rgba(255,255,255,.35)"></rect></svg>
+<span style="max-width:100%;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fd.name}}</span>
+<span style="font-size:12.5px;color:#7D8390;margin-top:-4px">{{fd.count}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{hasFiles}}" hint-placeholder-val="{{ true }}">
+<div data-fold="1">
+<p style="margin:0 2px 4px;font-size:19px;font-weight:600;letter-spacing:-.02em">{{filesTitle}}</p>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{vaultFiles}}" as="v" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:13px">
+<span style="position:relative;width:40px;height:48px;border-radius:9px;background:linear-gradient(180deg,#2A2C33,#1B1C21);border:1px solid rgba(255,255,255,.08);display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-sizing:border-box;font-size:9.500px;font-weight:700;letter-spacing:.04em;color:{{v.tone}};flex:none"><span aria-hidden="true" style="position:absolute;left:8px;right:8px;top:10px;height:2px;border-radius:1px;background:rgba(255,255,255,.16);box-shadow:0 6px 0 rgba(255,255,255,.1)"></span>{{v.ext}}</span>
+<span class="row" style="flex:1;display:flex;align-items:center;gap:8px;min-width:0;padding:13px 0"><span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{v.name}}</span><span style="font-size:13px;color:#8A8F99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{v.meta}}</span></span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="#6B7080" aria-hidden="true" style="flex:none"><circle cx="5" cy="12" r="1.700"></circle><circle cx="12" cy="12" r="1.700"></circle><circle cx="19" cy="12" r="1.700"></circle></svg></span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{emptyFolder}}" hint-placeholder-val="{{ false }}">
+<p style="margin:44px 0;text-align:center;color:#7D8390;font-size:16px">{{emptyText}}</p>
+</sc-if>
+<p style="margin:2px 2px 0;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#7D8390"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7D8390" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2.500"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>Encrypted with your card. Files stay on this phone.<br>{{vaultStats}}</span></p>
+</div>
+</sc-if>
+
+<!-- PROFILE TAB -->
+<sc-if value="{{tabMe}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;align-items:center;margin-top:-4px">
+<span style="width:88px;height:88px;border-radius:44px;background:linear-gradient(140deg,#3F7FD9,#3F7FD966);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600">{{meInitial}}</span>
+<p style="margin:12px 0 0;font-size:22px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:6px"><span>@{{handle}}</span>
+<sc-if value="{{premium}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="Member badge"><path d="M12 2l2.4 2.1 3.2-.3.8 3.1 2.8 1.600-1.100 3 1.100 3-2.800 1.600-.8 3.100-3.200-.3L12 22l-2.400-2.100-3.200.3-.8-3.100-2.800-1.600 1.100-3-1.100-3 2.800-1.600.8-3.100 3.200.3Z" fill="#9DB2FF"></path><path d="m8.500 12 2.400 2.400 4.600-4.800" stroke="#0A0B0D" stroke-width="2" fill="none"></path></svg></sc-if>
+</p>
+</div>
+<div class="grp" style="padding:14px 16px;display:flex;align-items:center;gap:14px">
+<span class="card" aria-hidden="true" style="position:relative;width:46px;height:30px;border-radius:6px;overflow:hidden;flex:none;box-shadow:none"><span style="position:absolute;left:6px;top:9px;width:10px;height:8px;border-radius:2px;background:linear-gradient(135deg,#dfe1e6,#8d9099);opacity:.7;z-index:1"></span></span>
+<span style="flex:1"><span style="display:block;font-weight:600;font-size:16px">Card ARC-7F2</span><span style="display:block;font-size:13px;color:#9A9FAB;margin-top:2px">Keys never leave the card</span></span>
+<span style="font-size:14px;color:#9A9FAB">Active</span>
+</div>
+<div class="grp" style="padding:0 0 0 16px;overflow:hidden">
+<sc-for list="{{meRows}}" as="r" hint-placeholder-count="5">
+<button onClick="{{r.open}}" style="width:100%;display:flex;align-items:center;gap:14px;padding:0;border:0;background:transparent;text-align:left">
+<span style="width:30px;height:30px;border-radius:15px;background:{{r.ic}};display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<sc-if value="{{r.k0}}" hint-placeholder-val="{{ false }}"><path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.9L12 3.500Z"></path></sc-if>
+<sc-if value="{{r.k1}}" hint-placeholder-val="{{ false }}"><path d="M4 8h16v11H4zM9 8V5.500h6V8"></path></sc-if>
+<sc-if value="{{r.k2}}" hint-placeholder-val="{{ false }}"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"></path></sc-if>
+<sc-if value="{{r.k3}}" hint-placeholder-val="{{ false }}"><path d="M3 9h13v10H3zM7 5.500h14V15"></path></sc-if>
+<sc-if value="{{r.k4}}" hint-placeholder-val="{{ false }}"><path d="M12 4a8 8 0 1 0 0 16c1.500 0 2-1 2-2s-.5-1.500 0-2.500 2-1 3.500-1A2.500 2.500 0 0 0 20 12a8 8 0 0 0-8-8Z"></path></sc-if>
+</svg></span>
+<span class="row" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:54px;padding-right:14px"><span style="flex:1;font-size:16.500px">{{r.label}}</span><span style="font-size:15px;color:{{r.noteColor}}">{{r.note}}</span>
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5C616D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<!-- floating tab bar: clear glossy glass -->
+<nav style="background:rgba(22,24,30,.42);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 24px rgba(0,0,0,.3);position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);height:66px;border-radius:33px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 5px;box-sizing:border-box;overflow:hidden">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.pick}}" aria-label="{{t.label}}" aria-current="{{t.cur}}" style="position:relative;margin:5px 0;border:0;border-radius:28px;background:{{t.bg}};box-shadow:{{t.sh}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{t.color}};font-size:11px;font-weight:600">
+<sc-if value="{{t.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#FF453A;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-sizing:border-box">{{t.badge}}</span></sc-if>
+<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><sc-if value="{{t.o0}}" hint-placeholder-val="{{ false }}"><path d="M4 6.2A2.7 2.7 0 0 1 6.7 3.5h7.6A2.7 2.7 0 0 1 17 6.2v4.6a2.7 2.7 0 0 1-2.7 2.7H9.4L6 16.4v-2.9A2.7 2.7 0 0 1 4 10.8Z"></path><path d="M19.4 8.6a2.4 2.4 0 0 1 1.1 2v4.1a2.4 2.4 0 0 1-1.6 2.3v2.6l-3-2.5h-3.7a2.4 2.4 0 0 1-2-1.1"></path></sc-if><sc-if value="{{t.a0}}" hint-placeholder-val="{{ false }}"><path fill="{{t.color}}" stroke="none" d="M3.6 6.1A2.9 2.9 0 0 1 6.5 3.2h8A2.9 2.9 0 0 1 17.4 6.1v4.8a2.9 2.9 0 0 1-2.9 2.9H9.5L6.2 16.6c-.3.3-.8 0-.8-.4v-2.6a2.9 2.9 0 0 1-1.8-2.7Z"></path><path d="M19.5 8.4a2.5 2.5 0 0 1 1.3 2.2v4.1a2.5 2.5 0 0 1-1.7 2.4v2.4l-3-2.4h-3.7a2.5 2.5 0 0 1-2.1-1.2"></path></sc-if><sc-if value="{{t.o1}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="9"></circle><path d="M8 10h8.5l-2.4-2.4M16 14H7.5l2.4 2.4"></path></sc-if><sc-if value="{{t.a1}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="9.6" fill="{{t.color}}" stroke="none"></circle><path stroke="#0B0C10" stroke-width="2" d="M8 10h8.5l-2.4-2.4M16 14H7.5l2.4 2.4"></path></sc-if><sc-if value="{{t.o2}}" hint-placeholder-val="{{ false }}"><path d="M3.5 7.2A2.2 2.2 0 0 1 5.7 5h3.6l2 2.2h7a2.2 2.2 0 0 1 2.2 2.2v7.4A2.2 2.2 0 0 1 18.3 19H5.7a2.2 2.2 0 0 1-2.2-2.2Z"></path><path d="M3.5 10h17"></path></sc-if><sc-if value="{{t.a2}}" hint-placeholder-val="{{ false }}"><path fill="{{t.color}}" stroke="none" d="M3.2 7.1A2.4 2.4 0 0 1 5.6 4.7h3.8l2 2.2h6.9a2.4 2.4 0 0 1 2.4 2.4v7.6a2.4 2.4 0 0 1-2.4 2.4H5.6a2.4 2.4 0 0 1-2.4-2.4Z"></path><path stroke="#0B0C10" stroke-width="1.6" d="M3.6 10.2h16.8"></path></sc-if><sc-if value="{{t.o3}}" hint-placeholder-val="{{ false }}"><rect x="3" y="5.5" width="18" height="13" rx="3"></rect><path d="M3 9.5h18M6.5 15h4"></path></sc-if><sc-if value="{{t.a3}}" hint-placeholder-val="{{ false }}"><rect x="2.8" y="5.2" width="18.4" height="13.6" rx="3.2" fill="{{t.color}}" stroke="none"></rect><path stroke="#0B0C10" stroke-width="2.2" d="M2.8 9.6h18.4"></path><path stroke="#0B0C10" stroke-width="1.6" d="M6.5 15h4"></path></sc-if><sc-if value="{{t.o4}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="10" r="3"></circle><path d="M6.4 18.2c1.3-2 3.3-3 5.6-3s4.3 1 5.6 3"></path></sc-if><sc-if value="{{t.a4}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="9.6" fill="{{t.color}}" stroke="none"></circle><circle cx="12" cy="10" r="3.1" fill="#0B0C10" stroke="none"></circle><path fill="#0B0C10" stroke="none" d="M6.2 18.3c1.4-2.1 3.4-3.2 5.8-3.2s4.4 1.1 5.8 3.2A9.5 9.5 0 0 1 12 21.6a9.5 9.5 0 0 1-5.8-3.3Z"></path></sc-if></svg>{{t.label}}</button>
+</sc-for>
+</nav>
+</div>
+</sc-if>
+
+<!-- ============ HELLO (over the app) ============ -->
+<sc-if value="{{isHello}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:70;background:#06070A;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px 60px;box-sizing:border-box;text-align:center;pointer-events:none;will-change:opacity,transform;animation:helloOut .9s cubic-bezier(.4,0,.2,1) 1.5s both">
+<div style="position:relative;width:112px;height:112px;animation:helloIn .55s cubic-bezier(.32,.72,0,1) both">
+<span style="position:absolute;inset:8px;border-radius:50%;background:linear-gradient(140deg,#3F7FD9,#3F7FD966);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600;color:#fff">{{meInitial}}</span>
+<svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="56" cy="56" r="48" fill="none" stroke="#8FB8FF" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="302" style="animation:ringDraw 1s cubic-bezier(.32,.72,0,1) .15s both"></circle></svg>
+</div>
+<h2 style="margin:26px 0 0;font-size:28px;font-weight:700;letter-spacing:-.03em;animation:helloUp .5s cubic-bezier(.32,.72,0,1) .2s both">Welcome, @{{username}}</h2>
+<p style="margin:8px 0 0;font-size:16px;color:#9A9FAB;animation:helloUp .5s cubic-bezier(.32,.72,0,1) .32s both">Your account lives on your card.</p>
+</div>
+</sc-if>
+
+<!-- ============ SUB SCREENS ============ -->
+<sc-if value="{{hasSub}}" hint-placeholder-val="{{ false }}">
+<div data-sub="1" style="position:absolute;inset:0;background:#06070A;display:flex;flex-direction:column;overflow:hidden;will-change:transform">
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(90% 34% at 100% 0%,rgba(50,110,230,.16),transparent 70%),linear-gradient(180deg,rgba(150,165,190,.05),transparent 36%);pointer-events:none"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(100% 50% at 0% 100%,rgba(50,110,230,.18),transparent 60%);pointer-events:none"></div>
+<sc-if value="{{subIsChat}}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;z-index:2;display:flex;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 2px) 8px 4px">
+<button onClick="{{back}}" aria-label="Back" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button>
+<span style="width:44px;flex:none"></span>
+<button onClick="{{chatAction}}" aria-label="{{chatActionLabel}}" style="flex:1;min-width:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:0;padding:0">
+<span style="width:58px;height:58px;border-radius:29px;background:{{chat.grad}};display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;font-size:21px">{{chat.initials}}</span>
+<span style="position:relative;margin-top:-11px;font-size:15px;font-weight:600;white-space:nowrap;padding:5px 12px 5px 14px;border-radius:17px;background:rgba(44,46,54,.62);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 14px rgba(0,0,0,.35)">{{chat.name}}<sc-if value="{{chatIsBiz}}" hint-placeholder-val="{{ false }}"><span style="color:#8A8F99;font-weight:500"> · ★ {{bizRating}}</span></sc-if> <span style="color:#8A8F99">›</span></span>
+</button>
+<sc-if value="{{chatCalls}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{callVoice}}" aria-label="Voice call" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></button>
+<button onClick="{{callVideo}}" aria-label="Video call" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="m16 10 5-3v10l-5-3"></path></svg></button>
+</sc-if>
+<sc-if value="{{noChatCalls}}" hint-placeholder-val="{{ false }}"><span style="width:88px;flex:none"></span></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{subNotChat}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 2px) 14px 10px">
+<button onClick="{{back}}" aria-label="Back" style="width:40px;height:40px;border:0;border-radius:20px;background:transparent;display:flex;align-items:center;justify-content:center;flex:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button>
+<sc-if value="{{subHasAvatar}}" hint-placeholder-val="{{ false }}"><span style="width:38px;height:38px;border-radius:19px;background:{{chat.tint}};border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:600;color:{{chat.color}};font-size:14px;flex:none">{{chat.initials}}</span></sc-if>
+<span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-weight:700;font-size:20px;letter-spacing:-.02em">{{subTitle}}</span><span style="font-size:12px;color:#9A9FAB">{{subSubtitle}}</span></span>
+</div>
+</sc-if>
+
+<!-- CHAT -->
+<sc-if value="{{subIsChat}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:{{chatBg}}">
+<sc-for list="{{messages}}" as="m" hint-placeholder-count="5">
+<div style="align-self:{{m.align}};max-width:80%;display:flex;flex-direction:column;gap:3px">
+<sc-if value="{{m.showWho}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#9DB2FF;padding-left:12px">{{m.who}}</span></sc-if>
+<sc-if value="{{m.isText}}" hint-placeholder-val="{{ true }}">
+<div style="padding:9px 14px;border-radius:20px;background:{{m.bg}};color:#F2F3F5;line-height:1.35;font-size:16px">{{m.text}}<span style="font-size:11px;opacity:.6;margin-left:8px">{{m.time}}</span></div>
+</sc-if>
+<sc-if value="{{m.isPay}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="position:relative;width:236px;height:140px;border-radius:20px;overflow:hidden">
+<span style="position:absolute;left:16px;top:14px;font-size:12.5px;color:rgba(255,255,255,.6);z-index:1">{{m.payLabel}}</span>
+<span style="position:absolute;right:16px;top:14px;font-size:11.5px;color:rgba(255,255,255,.45);z-index:1">{{m.time}}</span>
+<span style="position:absolute;left:16px;top:36px;font-size:36px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;z-index:1">{{m.text}}</span>
+<span style="position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:7px;font-size:12.5px;color:rgba(255,255,255,.62);z-index:1"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(-90deg);flex:none"><circle cx="7" cy="7" r="5.5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.8"></circle><circle cx="7" cy="7" r="5.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="{{m.ringDash}}"></circle></svg>{{m.status}}</span>
+</div>
+</sc-if>
+<sc-if value="{{m.isFile}}" hint-placeholder-val="{{ false }}">
+<div class="g" style="width:250px;padding:12px;border-radius:20px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:10px;align-items:center"><span class="mono" style="width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:10px;color:#C7CAD1">PDF</span><span style="flex:1"><span style="display:block;font-weight:500">{{m.text}}</span><span style="display:block;font-size:12px;color:#7D8390">240 KB</span></span></div>
+<button onClick="{{saveFile}}" style="height:36px;border-radius:18px;border:0;background:rgba(157,178,255,.16);color:#9DB2FF;font-weight:600;font-size:14px">{{saveLabel}}</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{canWrite}}" hint-placeholder-val="{{ true }}">
+<div data-composer="1" style="position:relative;display:flex;align-items:flex-end;gap:6px;padding:8px 12px var(--cb)">
+<button onClick="{{togglePlus}}" aria-label="Add" aria-expanded="{{plusOpen}}" style="position:relative;z-index:6;width:40px;height:40px;border:0;border-radius:20px;background:transparent;display:flex;align-items:center;justify-content:center;flex:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B4B8C2" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="transform:{{plusRot}};transition:transform .22s cubic-bezier(.32,.72,0,1)"><path d="M12 5v14M5 12h14"></path></svg></button>
+<label for="draft" style="position:absolute;left:-9999px">Message</label>
+<textarea id="draft" rows="1" value="{{draft}}" onChange="{{onDraft}}" placeholder="Message" style="flex:1;min-width:0;height:{{draftH}}px;max-height:120px;resize:none;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:#15161A;outline:0;padding:9px 14px;font-size:16px;line-height:20px;box-sizing:border-box;display:block"></textarea>
+<button onClick="{{micOrSend}}" data-keep="1" aria-label="{{micLabel}}" style="width:40px;height:40px;border:0;border-radius:20px;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;padding:0"><span style="width:{{sendSize}};height:{{sendSize}};border-radius:50%;background:{{sendBg}};display:flex;align-items:center;justify-content:center;transition:background .18s,width .18s,height .18s">
+<sc-if value="{{showMic}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B4B8C2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11.5a6.500 6.500 0 0 0 13 0M12 18v3"></path></svg></sc-if>
+<sc-if value="{{showSendBtn}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></sc-if>
+</span></button>
+<sc-if value="{{showQuickPay}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:100%;padding:0 12px 4px;animation:menuIn .2s cubic-bezier(.32,.72,0,1)">
+<button onClick="{{quickPay}}" style="width:100%;height:44px;border:0;border-radius:22px;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0A0B0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>{{quickLabel}}</button>
+</div>
+</sc-if>
+<sc-if value="{{plusOpen}}" hint-placeholder-val="{{ false }}">
+<div data-exit="fade" style="position:absolute;left:0;right:0;bottom:0;height:0;z-index:5">
+<button onClick="{{closePlus}}" aria-label="Close menu" style="position:absolute;left:0;right:0;bottom:0;height:1200px;border:0;background:rgba(0,0,0,.25);animation:fadeIn .2s ease-out"></button>
+<div style="position:absolute;left:10px;bottom:84px;width:230px;border-radius:16px;background:#1F2025;border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden;transform-origin:12% 100%;animation:menuIn .22s cubic-bezier(.32,.72,0,1)">
+<sc-if value="{{isDmChat}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{sendFromChat}}" style="width:100%;height:50px;padding:0 14px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:transparent;display:flex;align-items:center;gap:12px;font-size:16px;text-align:left"><span style="flex:1">Send money</span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.500a4.200 4.200 0 1 0 0 7M7.500 11h6M7.500 13.500h5"></path></svg></button>
+</sc-if>
+<button onClick="{{attach}}" style="width:100%;height:50px;padding:0 14px;border:0;background:transparent;display:flex;align-items:center;gap:12px;font-size:16px;text-align:left"><span style="flex:1">Photo or file</span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.500 12.500 19a5 5 0 0 1-7-7l8-8a3.300 3.300 0 0 1 4.700 4.700l-8 8a1.700 1.700 0 0 1-2.400-2.400L15 7"></path></svg></button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{cantWrite}}" hint-placeholder-val="{{ false }}"><p style="position:relative;margin:0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;font-size:13px;color:#7D8390">{{readonlyText}}</p></sc-if>
+</sc-if>
+
+<!-- GROUP INFO -->
+<sc-if value="{{subIsInfo}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:12px 16px 30px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<span style="width:88px;height:88px;border-radius:44px;background:{{chat.tint}};border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;color:{{chat.color}}">{{chat.initials}}</span>
+<p style="margin:4px 0 0;font-size:22px;font-weight:700;letter-spacing:-.02em">{{chat.name}}</p>
+<div style="display:flex;gap:8px"><button onClick="{{rename}}" class="g" style="height:34px;padding:0 14px;border-radius:17px;font-size:14px">Rename</button><button onClick="{{changePhoto}}" class="g" style="height:34px;padding:0 14px;border-radius:17px;font-size:14px">Change photo</button></div>
+</div>
+<button onClick="{{toggleLive}}" style="height:46px;border-radius:23px;border:0;background:{{liveBg}};color:{{liveFg}};font-weight:600">{{liveLabel}}</button>
+<div class="g" style="border-radius:18px;padding:0 14px">
+<sc-for list="{{groupToggles}}" as="g" hint-placeholder-count="3">
+<div class="row" style="display:flex;align-items:center;gap:12px;min-height:54px">
+<span style="flex:1"><span style="display:block;font-size:16px">{{g.label}}</span><span style="display:block;font-size:12px;color:#9A9FAB">{{g.sub}}</span></span>
+<button onClick="{{g.toggle}}" role="switch" aria-checked="{{g.on}}" aria-label="{{g.label}}" style="width:51px;height:31px;border-radius:16px;border:0;background:{{g.bg}};position:relative;flex:none"><span style="position:absolute;top:2px;left:{{g.knob}};width:27px;height:27px;border-radius:14px;background:#fff;transition:left .2s"></span></button>
+</div>
+</sc-for>
+</div>
+<div>
+<p style="margin:0 4px 8px;font-size:13px;color:#9A9FAB">Chat theme and background</p>
+<div style="display:flex;gap:8px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="4">
+<button onClick="{{th.pick}}" aria-label="{{th.label}}" style="flex:1;height:60px;border-radius:14px;background:{{th.bg}};border:2px solid {{th.ring}};display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px;color:#C7CAD1">{{th.label}}</button>
+</sc-for>
+</div>
+</div>
+<div>
+<p style="margin:0 4px 6px;font-size:13px;color:#9A9FAB">Members · {{chat.members}}</p>
+<div class="g" style="border-radius:18px;padding:0 14px">
+<sc-for list="{{members}}" as="mb" hint-placeholder-count="5">
+<div class="row" style="display:flex;align-items:center;gap:12px;padding:9px 0">
+<span style="width:36px;height:36px;border-radius:18px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">{{mb.i}}</span>
+<span style="flex:1;font-size:16px">@{{mb.name}}</span><span style="font-size:13px;color:{{mb.roleColor}}">{{mb.role}}</span>
+</div>
+</sc-for>
+</div>
+<button onClick="{{invite}}" class="g" style="margin-top:10px;width:100%;height:46px;border-radius:23px;font-weight:600;color:#9DB2FF">Invite members</button>
+</div>
+</div>
+</sc-if>
+
+<!-- TX DETAILS -->
+<sc-if value="{{subIsTx}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:6px 16px 30px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;align-items:center;padding:8px 0 4px">
+<span style="width:48px;height:48px;border-radius:24px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:#C7CAD1">{{tx.initials}}</span>
+<p style="margin:12px 0 0;font-size:36px;line-height:1;font-weight:500;letter-spacing:-.035em;font-variant-numeric:tabular-nums">{{tx.amount}}</p>
+<p class="mono" style="margin:6px 0 0;font-size:13px;color:#9A9FAB">{{tx.xmr}}</p>
+<span style="margin-top:10px;height:24px;padding:0 10px;border-radius:12px;background:{{tx.stBg}};color:{{tx.stFg}};font-size:12px;font-weight:500;display:flex;align-items:center">{{tx.status}}</span>
+</div>
+<div class="g" style="border-radius:18px;padding:0 14px">
+<sc-for list="{{txRows}}" as="tr" hint-placeholder-count="5">
+<div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px"><span style="color:#9A9FAB;font-size:14px">{{tr.k}}</span><span style="font-size:14px;font-variant-numeric:tabular-nums;text-align:right">{{tr.v}}</span></div>
+</sc-for>
+</div>
+<div class="g" style="border-radius:18px;padding:12px 14px">
+<p style="margin:0;font-size:12px;color:#9A9FAB">Transaction ID</p>
+<p class="mono" style="margin:6px 0 0;font-size:12px;line-height:1.5;word-break:break-all;color:#E3E5EA">{{tx.id}}</p>
+<div style="margin-top:10px;display:flex;gap:8px">
+<button onClick="{{copyTx}}" style="height:34px;padding:0 14px;border-radius:17px;border:0;background:rgba(255,255,255,.1);font-size:13px;font-weight:500">Copy ID</button>
+<a href="{{tx.url}}" style="height:34px;padding:0 14px;border-radius:17px;background:rgba(157,178,255,.16);color:#9DB2FF;font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:6px">View on Monero explorer<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9DB2FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"></path></svg></a>
+</div>
+</div>
+<p style="margin:0 4px;font-size:12px;color:#7D8390;line-height:1.45">The explorer shows that the transaction exists and how many confirmations it has. Amounts and addresses stay hidden on the Monero network.</p>
+</div>
+</sc-if>
+
+<!-- ASSET -->
+<sc-if value="{{subIsAsset}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:2px 16px 30px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px">
+<span style="width:60px;height:60px;border-radius:30px;background:{{asset.grad}};display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;letter-spacing:.02em">{{asset.sym}}</span>
+<p style="margin:12px 0 0;font-size:40px;line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums">{{asset.eur}}</p>
+<p style="margin:6px 0 0;font-size:15px;color:#9A9FAB;font-variant-numeric:tabular-nums">{{asset.qty}}</p>
+</div>
+<div style="display:flex;gap:10px">
+<button onClick="{{openDeposit}}" style="flex:1;height:46px;border-radius:23px;border:0;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:16px">Receive</button>
+<button onClick="{{openWithdraw}}" style="flex:1;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.09);font-weight:600;font-size:16px">Send out</button>
+</div>
+<div>
+<p style="margin:0 2px 4px;font-size:19px;font-weight:600;letter-spacing:-.02em">History</p>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{assetTx}}" as="at" hint-placeholder-count="4">
+<a href="{{at.url}}" style="display:flex;align-items:center;gap:13px;color:inherit;text-decoration:none">
+<span style="width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C7CAD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{at.icon}}"></path></svg></span>
+<span class="row" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:12px 0"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500;font-size:16px">{{at.title}}</span><span style="font-size:13px;color:#8A8F99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{at.sub}}</span></span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-weight:500;font-size:15.500px;font-variant-numeric:tabular-nums">{{at.amt}}</span><span style="font-size:12.500px;color:#8A8F99;font-variant-numeric:tabular-nums">{{at.eur}}</span></span>
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5C616D" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 17 17 7M9 7h8v8"></path></svg></span>
+</a>
+</sc-for>
+</div>
+</div>
+<a href="{{asset.explorer}}" style="align-self:center;height:40px;padding:0 18px;border-radius:20px;background:rgba(255,255,255,.07);color:#8FB8FF;font-size:15px;font-weight:500;text-decoration:none;display:flex;align-items:center;gap:6px">Open {{asset.explorerName}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8FB8FF" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+<p style="margin:-6px 6px 0;font-size:12.500px;line-height:1.45;color:#7D8390;text-align:center">{{asset.note}}</p>
+</div>
+</sc-if>
+
+<!-- PICK RECIPIENT -->
+<sc-if value="{{subIsPick}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:6px 16px 30px;display:flex;flex-direction:column;gap:14px">
+<label for="psearch" style="position:absolute;left:-9999px">Search people</label>
+<div style="display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;padding:0 15px;flex:none;background:rgba(255,255,255,.07)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9FAB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.500-3.500"></path></svg>
+<input id="psearch" value="{{pq}}" onChange="{{onPq}}" placeholder="Name or @username" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:17px">
+</div>
+<p style="margin:6px 2px -6px;font-size:19px;font-weight:600;letter-spacing:-.02em">{{pickTitle}}</p>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{people}}" as="pp" hint-placeholder-count="6">
+<button onClick="{{pp.pick}}" style="width:100%;display:flex;align-items:center;gap:13px;padding:0;border:0;background:transparent;text-align:left">
+<span style="width:52px;height:52px;border-radius:26px;background:{{pp.grad}};display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:600;color:#fff;flex:none">{{pp.initial}}</span>
+<span class="row" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:14px 0"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:17px">{{pp.name}}</span><span style="font-size:14.5px;color:#8A8F99">@{{pp.handle}}</span></span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C616D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{noPeople}}" hint-placeholder-val="{{ false }}"><p style="margin:24px 0;text-align:center;color:#7D8390;font-size:16px">No one found. Check the username.</p></sc-if>
+</div>
+</sc-if>
+
+<!-- SEND -->
+<sc-if value="{{subIsSend}}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;flex:1;display:flex;flex-direction:column;padding:4px 20px 30px;min-height:0">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<span style="width:64px;height:64px;border-radius:32px;background:{{toGrad}};display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;color:#fff">{{toInitial}}</span>
+<span style="font-size:18px;font-weight:600;margin-top:4px">{{toName}}</span>
+<span style="display:flex;align-items:center;gap:4px;font-size:14.5px;color:#8A8F99">@{{sendTo}}<sc-if value="{{canChangeTo}}" hint-placeholder-val="{{ true }}"><button onClick="{{openSend}}" style="height:28px;padding:0 6px;border:0;background:transparent;color:#8FB8FF;font-size:14.5px;font-weight:500">Change</button></sc-if></span>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0">
+<p style="margin:0;font-size:64px;line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums">€{{amountShow}}</p>
+<p style="margin:10px 0 0;font-size:14.5px;color:#8A8F99;font-variant-numeric:tabular-nums">≈ {{amountXmr}} XMR · fee ~€0.01</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+<button onClick="{{k.press}}" aria-label="{{k.aria}}" class="key" style="height:60px;border:0;border-radius:18px;background:transparent;font-size:29px;font-weight:500;transition:background .15s">{{k.label}}</button>
+</sc-for>
+</div>
+<button onClick="{{confirmSend}}" disabled="{{sendDisabled}}" style="margin-top:12px;height:56px;border:0;border-radius:28px;background:{{sendBtnBg}};color:#0A0B0D;font-weight:600;font-size:18px;flex:none">Send</button>
+</div>
+</sc-if>
+
+<!-- SEND DONE -->
+<sc-if value="{{subIsDone}}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px 40px;text-align:center">
+<span style="width:72px;height:72px;border-radius:36px;background:rgba(76,195,138,.14);display:flex;align-items:center;justify-content:center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4CC38A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+<h2 style="margin:20px 0 0;font-size:28px;font-weight:700;letter-spacing:-.02em">Sent €{{lastSent}}</h2>
+<p style="margin:10px 0 0;color:#9A9FAB;line-height:1.5">@{{sendTo}} sees the money within seconds. They can spend it in about 20 minutes, after 10 network confirmations.</p>
+<button onClick="{{closeAll}}" style="margin-top:32px;width:100%;height:52px;border:0;border-radius:26px;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:17px">Done</button>
+</div>
+</sc-if>
+
+<!-- DEPOSIT -->
+<sc-if value="{{subIsDeposit}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:10px 16px 30px;display:flex;flex-direction:column;gap:14px">
+<div class="bar" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px;border-radius:22px;background:rgba(52,54,64,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)">
+<sc-for list="{{coins}}" as="cn" hint-placeholder-count="5">
+<button onClick="{{cn.pick}}" class="mono" style="height:34px;border-radius:17px;border:0;background:{{cn.bg}};color:{{cn.fg}};font-size:12px">{{cn.sym}}</button>
+</sc-for>
+</div>
+<div style="align-self:center;width:216px;height:216px;padding:14px;box-sizing:border-box;border-radius:20px;background:#F2F3F5;display:grid;grid-template-columns:repeat(25,minmax(0,1fr))" role="img" aria-label="Deposit address QR code (sample)">
+<sc-for list="{{qr}}" as="q" hint-placeholder-count="625"><span style="aspect-ratio:1;background:{{q}}"></span></sc-for>
+</div>
+<div class="g" style="padding:14px;border-radius:18px">
+<p style="margin:0;font-size:12px;color:#9A9FAB">Your {{coin}} deposit address (sample)</p>
+<p class="mono" style="margin:6px 0 0;font-size:13px;word-break:break-all;line-height:1.5">{{depAddr}}</p>
+<button onClick="{{copyAddr}}" style="margin-top:10px;height:34px;padding:0 16px;border-radius:17px;border:0;background:rgba(157,178,255,.16);color:#9DB2FF;font-weight:600;font-size:14px">Copy</button>
+</div>
+<div class="g" style="padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:12px;min-height:56px">
+<span style="flex:1"><span style="display:block;font-size:16px">Convert to XMR on arrival</span><span style="display:block;margin-top:1px;font-size:12px;color:#9A9FAB">{{depText}}</span></span>
+<button onClick="{{toggleDep}}" role="switch" aria-checked="{{depOn}}" aria-label="Convert to XMR on arrival" style="width:51px;height:31px;border-radius:16px;border:0;background:{{depBg}};position:relative;flex:none"><span style="position:absolute;top:2px;left:{{depKnob}};width:27px;height:27px;border-radius:14px;background:#fff;transition:left .2s"></span></button>
+</div>
+<p style="margin:0 4px;font-size:12px;color:#7D8390;line-height:1.45">Swaps are done by an independent provider straight into your own Monero wallet. Arca never holds funds and takes no fee.</p>
+</div>
+</sc-if>
+
+<!-- WITHDRAW -->
+<sc-if value="{{subIsWithdraw}}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;flex:1;display:flex;flex-direction:column;gap:14px;padding:10px 16px 30px">
+<div class="bar" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:4px;border-radius:22px;background:rgba(52,54,64,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)">
+<sc-for list="{{wdModes}}" as="w" hint-placeholder-count="2">
+<button onClick="{{w.pick}}" style="height:34px;border-radius:17px;border:0;background:{{w.bg}};font-size:13px;font-weight:500">{{w.label}}</button>
+</sc-for>
+</div>
+<label for="wda" style="font-size:13px;color:#9A9FAB;margin:0 4px -8px">{{wdAddrLabel}}</label>
+<input id="wda" placeholder="{{wdPlaceholder}}" class="g mono" style="height:50px;border-radius:14px;padding:0 14px;outline:0;font-size:13px">
+<label for="wdm" style="font-size:13px;color:#9A9FAB;margin:0 4px -8px">Amount in euros</label>
+<input id="wdm" inputmode="decimal" placeholder="€0.00" class="g" style="height:50px;border-radius:14px;padding:0 14px;outline:0;font-size:17px">
+<p style="margin:0 4px;font-size:12px;color:#9A9FAB;line-height:1.45">{{wdNote}}</p>
+<div style="flex:1"></div>
+<button onClick="{{doWithdraw}}" style="height:52px;border:0;border-radius:26px;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:17px">Confirm with card</button>
+</div>
+</sc-if>
+
+<!-- SETTINGS -->
+<sc-if value="{{subIsSettings}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:10px 16px 30px;display:flex;flex-direction:column;gap:14px">
+<p style="margin:0 4px -6px;font-size:13px;color:#9A9FAB">Require card after closing or inactivity</p>
+<div class="g" style="border-radius:18px;padding:0 14px">
+<sc-for list="{{lockOpts}}" as="o" hint-placeholder-count="5">
+<button onClick="{{o.pick}}" role="radio" aria-checked="{{o.on}}" class="row" style="width:100%;display:flex;align-items:center;min-height:46px;padding:0;border-top:0;border-left:0;border-right:0;background:transparent;text-align:left">
+<span style="flex:1;font-size:16px">{{o.label}}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{o.check}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{lockWarn}}" hint-placeholder-val="{{ false }}">
+<div style="padding:12px 14px;border-radius:16px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.28);color:#FFB3B3;font-size:13px;line-height:1.5"><strong>Less secure.</strong> While the app stays unlocked, anyone holding your phone can read your chats and see your balance. Sending money still needs your card.</div>
+</sc-if>
+<p style="margin:2px 6px 0;display:flex;gap:9px;align-items:flex-start;font-size:13.500px;line-height:1.45;color:#9A9FAB"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9FAB" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="3" y="6" width="18" height="12" rx="2.500"></rect><path d="M7 11h4"></path></svg><span>Every payment is signed by your card. The keys never leave it, so this phone alone cannot send money.</span></p>
+<div class="g" style="border-radius:18px;padding:0 14px">
+<sc-for list="{{secToggles}}" as="g" hint-placeholder-count="3">
+<div class="row" style="display:flex;align-items:center;gap:12px;min-height:56px">
+<span style="flex:1"><span style="display:block;font-size:16px">{{g.label}}</span><span style="display:block;font-size:12px;color:#9A9FAB">{{g.sub}}</span></span>
+<button onClick="{{g.toggle}}" role="switch" aria-checked="{{g.on}}" aria-label="{{g.label}}" style="width:51px;height:31px;border-radius:16px;border:0;background:{{g.bg}};position:relative;flex:none"><span style="position:absolute;top:2px;left:{{g.knob}};width:27px;height:27px;border-radius:14px;background:#fff;transition:left .2s"></span></button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- BACKUP -->
+<sc-if value="{{subIsBackup}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:10px 16px 30px;display:flex;flex-direction:column;gap:14px">
+<p style="margin:0 4px;color:#9A9FAB;line-height:1.5;font-size:14px">If your card is lost or destroyed, only a backup can restore your account and money. Without one, the account is gone for good.</p>
+<div class="g" style="padding:16px;border-radius:18px">
+<p style="margin:0;font-weight:600;font-size:16px">Second card <span style="font-size:12px;color:#9DB2FF;font-weight:500;margin-left:4px">Recommended</span></p>
+<p style="margin:6px 0 12px;font-size:13px;color:#9A9FAB;line-height:1.45">Keys are copied securely from card to card. Keep it somewhere else.</p>
+<button onClick="{{addBackupCard}}" style="height:38px;padding:0 16px;border-radius:19px;border:0;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:14px">Pair a backup card</button>
+</div>
+<div class="g" style="padding:16px;border-radius:18px">
+<p style="margin:0;font-weight:600;font-size:16px">Recovery phrase (16 words)</p>
+<div style="margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;filter:{{seedBlur}}">
+<sc-for list="{{seed}}" as="w" hint-placeholder-count="16"><span class="mono" style="padding:6px 4px;border-radius:8px;background:rgba(255,255,255,.07);font-size:11px;text-align:center">{{w}}</span></sc-for>
+</div>
+<button onClick="{{toggleSeed}}" style="margin-top:12px;height:38px;padding:0 16px;border-radius:19px;border:0;background:rgba(157,178,255,.16);color:#9DB2FF;font-weight:600;font-size:14px">{{seedBtn}}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- MEMBERSHIP -->
+<sc-if value="{{subIsPremium}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:8px 16px 30px;display:flex;flex-direction:column;gap:18px">
+<div class="card" style="position:relative;height:188px;border-radius:22px;overflow:hidden;flex:none">
+<span style="position:absolute;left:20px;top:18px;font-weight:700;letter-spacing:.18em;font-size:13px;color:rgba(255,255,255,.85);z-index:1">ARCA</span>
+<span style="position:absolute;right:20px;top:18px;font-weight:600;letter-spacing:.14em;font-size:11.5px;color:#8FB8FF;z-index:1">MEMBER</span>
+<span aria-hidden="true" style="position:absolute;left:20px;top:52px;width:34px;height:26px;border-radius:5px;background:linear-gradient(135deg,#dfe1e6,#8d9099);opacity:.6;z-index:1"></span>
+<span style="position:absolute;left:20px;bottom:38px;font-size:24px;font-weight:600;letter-spacing:-.02em;z-index:1">@{{handle}}</span>
+<span style="position:absolute;left:20px;bottom:17px;font-size:13px;color:rgba(255,255,255,.55);z-index:1">{{memberLine}}</span>
+<span style="position:absolute;right:20px;bottom:17px;font-size:13px;color:rgba(255,255,255,.55);z-index:1">€3.99 / month</span>
+</div>
+<div style="text-align:center;padding:0 10px">
+<p style="margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.025em">Get the most out of Arca</p>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.45;color:#9A9FAB">A badge, your own look, business tools and bigger communities.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div style="padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:6px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FB8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.300 1.900 3-.300.800 2.900 2.600 1.500-1.100 2.800 1.100 2.800-2.600 1.500-.800 2.900-3-.300L12 21l-2.300-1.900-3 .300-.800-2.900-2.600-1.500 1.100-2.800-1.100-2.800 2.600-1.500.800-2.900 3 .300z"></path><path d="m8.800 12.200 2.200 2.200 4.200-4.600"></path></svg><span style="font-weight:600;font-size:15.5px;margin-top:2px">Member badge</span><span style="font-size:13px;color:#9A9FAB;line-height:1.35">A mark next to your name in chats and search.</span></div>
+<div style="padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:6px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FB8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9h16v-9"></path><path d="M3 10l1.500-5h15L21 10a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"></path><path d="M10 19v-5h4v5"></path></svg><span style="font-weight:600;font-size:15.5px;margin-top:2px">Business profile</span><span style="font-size:13px;color:#9A9FAB;line-height:1.35">Hours, away replies, catalog and verified reviews.</span></div>
+<div style="padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:6px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FB8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18c1.500 0 2-1 2-2s-.600-1.500-.600-2.500 1-1.500 2-1.500H18a3 3 0 0 0 3-3"></path><circle cx="8" cy="10" r="1"></circle><circle cx="12" cy="7.500" r="1"></circle><circle cx="16" cy="10" r="1"></circle></svg><span style="font-weight:600;font-size:15.5px;margin-top:2px">Your own look</span><span style="font-size:13px;color:#9A9FAB;line-height:1.35">Profile colours, backgrounds, chat themes, app icons.</span></div>
+<div style="padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:6px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FB8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.200"></circle><path d="M3 19c.600-3 3-4.600 6-4.600s5.400 1.600 6 4.600"></path><circle cx="17" cy="8" r="2.400"></circle><path d="M16.500 13.600c2.400.200 4 1.600 4.500 4.200"></path></svg><span style="font-weight:600;font-size:15.5px;margin-top:2px">Large communities</span><span style="font-size:13px;color:#9A9FAB;line-height:1.35">Groups up to 200,000, channel stats, moderation.</span></div>
+</div>
+<button onClick="{{togglePremium}}" style="height:54px;border:0;border-radius:27px;background:{{premBtnBg}};color:{{premBtnFg}};font-weight:600;font-size:17px;flex:none">{{premBtn}}</button>
+<sc-if value="{{notPremium}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{codeClosed}}" hint-placeholder-val="{{ true }}"><button onClick="{{openCode}}" style="margin-top:-8px;height:40px;border:0;background:transparent;color:#8FB8FF;font-size:15.500px;font-weight:500;flex:none">Have a code?</button></sc-if>
+<sc-if value="{{codeOpen}}" hint-placeholder-val="{{ false }}">
+<div class="grp" style="display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;flex:none">
+<label for="mcode" style="position:absolute;left:-9999px">Membership code</label>
+<input id="mcode" value="{{mcode}}" onChange="{{onMcode}}" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;font-size:17px;letter-spacing:.06em;font-variant-numeric:tabular-nums">
+<button onClick="{{redeemCode}}" disabled="{{codeShort}}" style="height:38px;padding:0 16px;border-radius:19px;border:0;background:{{codeBtnBg}};color:#fff;font-weight:600;font-size:15px">Redeem</button>
+</div>
+</sc-if>
+</sc-if>
+<p style="margin:-6px 10px 0;font-size:12.500px;line-height:1.45;color:#7D8390;text-align:center">Billed monthly through the App Store. Cancel any time. Chats, payments and files stay free for everyone.</p>
+</div>
+</sc-if>
+
+<!-- BUSINESS PROFILE -->
+<sc-if value="{{subIsBiz}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:4px 16px 30px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+<span style="width:88px;height:88px;border-radius:44px;background:{{chat.grad}};display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;color:#fff">{{chat.initials}}</span>
+<p style="margin:10px 0 0;font-size:24px;font-weight:700;letter-spacing:-.02em">{{chat.name}}</p>
+<p style="margin:0;font-size:15px;color:#9A9FAB">@{{chat.handle}} · Business · Opens at 8:00</p>
+</div>
+<div style="display:flex;gap:10px">
+<button onClick="{{bizMessage}}" style="flex:1;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.09);font-weight:600;font-size:16px">Message</button>
+<button onClick="{{sendFromChat}}" style="flex:1;height:46px;border-radius:23px;border:0;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:16px">Pay</button>
+</div>
+<div style="border-radius:20px;padding:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:20px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:none">
+<p style="margin:0;font-size:46px;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums">{{bizRating}}<span style="font-size:17px;font-weight:500;color:#8A8F99;letter-spacing:0"> / 5</span></p>
+<span style="position:relative;display:inline-block;font-size:15px;letter-spacing:2px;line-height:1;color:rgba(255,255,255,.18);white-space:nowrap" role="img" aria-label="Rated {{bizRating}} out of 5">★★★★★<span aria-hidden="true" style="position:absolute;left:0;top:0;width:{{bizStarsW}};overflow:hidden;color:#F2F3F5">★★★★★</span></span>
+<span style="font-size:13px;color:#8A8F99">{{bizCount}} ratings</span>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:5px">
+<sc-for list="{{bizDist}}" as="bd" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:8px;font-size:12px;color:#8A8F99;font-variant-numeric:tabular-nums">{{bd.n}}</span><span style="flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden"><span style="display:block;height:100%;width:{{bd.w}};border-radius:3px;background:#F2F3F5"></span></span></div>
+</sc-for>
+</div>
+</div>
+<p style="margin:-6px 4px 0;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:#8A8F99"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8FB8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"></path><path d="m9 12 2 2 4-4.500"></path></svg>Ratings are anonymous. Only people who paid this business can rate, once per payment. No one, not even Arca, can see who rated.</p>
+<div style="border-radius:20px;padding:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:4px">
+<span style="font-weight:600;font-size:16px">{{rateTitle}}</span>
+<span style="font-size:13px;color:#8A8F99">{{rateNote}}</span>
+<div style="display:flex;gap:2px;margin-top:6px" role="group" aria-label="Your rating">
+<sc-for list="{{rateStars}}" as="rs" hint-placeholder-count="5">
+<button onClick="{{rs.pick}}" aria-label="{{rs.aria}}" aria-pressed="{{rs.on}}" style="width:46px;height:44px;border:0;background:transparent;font-size:32px;line-height:1;color:{{rs.color}};transition:color .15s;padding:0">★</button>
+</sc-for>
+</div>
+</div>
+<div class="grp" style="padding:4px 18px">
+<sc-for list="{{bizFacts}}" as="bf" hint-placeholder-count="3">
+<div class="row" style="display:flex;align-items:center;min-height:50px"><span style="flex:1;font-size:15.500px;color:#C7CAD1">{{bf.k}}</span><span style="font-size:15.500px;font-weight:600;font-variant-numeric:tabular-nums">{{bf.v}}</span></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- BUSINESS -->
+<sc-if value="{{subIsBusiness}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:relative;flex:1;overflow-y:auto;padding:10px 16px 30px;display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{notPremium}}" hint-placeholder-val="{{ false }}"><div style="padding:12px 14px;border-radius:16px;background:rgba(143,184,255,.1);border:1px solid rgba(143,184,255,.25);font-size:13.5px;color:#C9D4FF">Business mode is for members. This is a preview.</div></sc-if>
+<div style="border-radius:20px;padding:16px 18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:16px"><p style="margin:0;font-size:34px;line-height:1;font-weight:700;color:#5C616D;letter-spacing:-.03em">–<span style="font-size:15px;font-weight:500"> / 5</span></p><span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:16px">Your rating</span><span style="display:block;margin-top:2px;font-size:13px;line-height:1.4;color:#9A9FAB">No ratings yet. Customers can rate you anonymously after they pay you, and the score shows on your profile.</span></span></div>
+<div>
+<p style="margin:0 4px 6px;font-size:13px;color:#9A9FAB">Opening hours</p>
+<div class="g" style="border-radius:18px;padding:0 14px">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="3">
+<div class="row" style="display:flex;justify-content:space-between;min-height:46px;align-items:center"><span style="font-size:16px">{{h.d}}</span><span style="font-size:15px;color:#9A9FAB;font-variant-numeric:tabular-nums">{{h.t}}</span></div>
+</sc-for>
+</div>
+</div>
+<div>
+<p style="margin:0 4px 6px;font-size:13px;color:#9A9FAB">Away message</p>
+<div class="g" style="padding:14px;border-radius:18px;line-height:1.5;color:#C7CAD1">Hi! We are closed right now and will reply from 8:00. Feel free to leave your order here.</div>
+</div>
+<div class="g" style="border-radius:18px;padding:0 14px">
+<sc-for list="{{bizToggles}}" as="g" hint-placeholder-count="3">
+<div class="row" style="display:flex;align-items:center;gap:12px;min-height:50px">
+<span style="flex:1;font-size:16px">{{g.label}}</span>
+<button onClick="{{g.toggle}}" role="switch" aria-checked="{{g.on}}" aria-label="{{g.label}}" style="width:51px;height:31px;border-radius:16px;border:0;background:{{g.bg}};position:relative;flex:none"><span style="position:absolute;top:2px;left:{{g.knob}};width:27px;height:27px;border-radius:14px;background:#fff;transition:left .2s"></span></button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+</sc-if>
+
+<!-- TOAST -->
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" data-exit="fade" class="lg" style="position:absolute;left:20px;right:20px;bottom:100px;padding:13px 16px;border-radius:18px;font-size:14px;font-weight:500;text-align:center;z-index:60">{{toast}}</div>
+</sc-if>
+
+<!-- TAP YOUR CARD -->
+<sc-if value="{{tapOpen}}" hint-placeholder-val="{{ false }}">
+<div data-exit="sheet" style="position:absolute;inset:0;z-index:50">
+<div onClick="{{cancelTap}}" style="position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:{{tapFade}}"></div>
+<div role="dialog" aria-modal="true" aria-label="Tap your Arca card" style="position:absolute;left:0;right:0;bottom:0;height:560px;border-radius:34px 34px 0 0;background:#141519;border-top:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;align-items:center;padding:0 22px calc(env(safe-area-inset-bottom,0px) + 18px);box-sizing:border-box;animation:{{tapSheetAnim}}">
+<span style="width:38px;height:5px;border-radius:3px;background:#3a3b40;margin-top:8px"></span>
+<h2 style="margin:26px 0 0;font-size:21px;font-weight:600;letter-spacing:-.02em">{{tapTitle}}</h2>
+<p style="margin:5px 0 0;color:#8A8F99;font-size:14.5px">{{tapSub}}</p>
+<div style="position:relative;margin-top:26px;width:300px;height:220px;flex:none">
+<sc-if value="{{tapRings}}" hint-placeholder-val="{{ true }}">
+<span class="tapRing" style="position:absolute;left:40px;top:0;width:220px;height:220px;border-radius:50%;border:1.5px solid rgba(143,184,255,.45)"></span>
+<span class="tapRing" style="position:absolute;left:40px;top:0;width:220px;height:220px;border-radius:50%;border:1.5px solid rgba(143,184,255,.45);animation-delay:.7s"></span>
+<span class="tapRing" style="position:absolute;left:40px;top:0;width:220px;height:220px;border-radius:50%;border:1.5px solid rgba(143,184,255,.45);animation-delay:1.4s"></span>
+</sc-if>
+<sc-if value="{{tapShowCard}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{simTap}}" aria-label="Simulate card tap" class="card" style="position:absolute;left:50px;top:47px;width:200px;height:126px;border-radius:16px;overflow:hidden;padding:0;color:#F2F3F5;animation:{{cardAnim}};box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 50px rgba(120,150,255,{{cardGlow}})">
+<span style="position:absolute;left:14px;top:12px;font-weight:700;letter-spacing:.18em;font-size:11px;z-index:1">ARCA</span>
+<span aria-hidden="true" style="position:absolute;left:14px;top:40px;width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#dfe1e6,#8d9099);opacity:.7;z-index:1"></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" style="position:absolute;right:12px;bottom:10px;opacity:.6;z-index:1"><path d="M13 3 5 13h6l-1 8 8-10h-6z"></path></svg>
+<sc-if value="{{tapReading}}" hint-placeholder-val="{{ false }}"><span class="tapShine" aria-hidden="true" style="position:absolute;top:0;bottom:0;left:0;width:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);z-index:2"></span></sc-if>
+</button>
+</sc-if>
+<sc-if value="{{tapOk}}" hint-placeholder-val="{{ false }}">
+<span class="pop" style="position:absolute;left:100px;top:60px;width:100px;height:100px;border-radius:50%;background:#F2F3F5;display:flex;align-items:center;justify-content:center"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#0A0B0D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span>
+</sc-if>
+</div>
+<p style="margin:20px 0 0;font-size:15px;color:#C9CCD3">Sending <b style="color:#F2F3F5">€{{tapAmount}}</b> to <b style="color:#F2F3F5">@{{tapTo}}</b></p>
+<p style="margin:4px 0 0;font-size:12.5px;color:#8A8F99">≈ {{tapXmr}} XMR · no fee from Arca</p>
+<div style="flex:1"></div>
+<sc-if value="{{tapWait}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{simTap}}" style="width:100%;height:50px;border-radius:25px;border:0;background:#F2F3F5;color:#0A0B0D;font-weight:600;font-size:16px">Simulate card tap</button>
+<button onClick="{{cancelTap}}" style="margin-top:10px;width:100%;height:46px;border-radius:23px;border:0;background:#222327;font-weight:600;font-size:16px">Cancel</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script>
+{
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(o) { const p = typeof o === 'function' ? o(this.state, this.props) : o; this.state = Object.assign({}, this.state, p); R.schedule(); }
+  forceUpdate() { R.schedule(); }
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      screen: 'welcome', scanStep: 0, username: '', tab: 'chats', sub: null, chatId: null, folder: 'all',
+      conf: 3, bal: 124860, pending: 2400, premium: false, lock: '5m', draft: '', toast: '',
+      mute: false, membersWrite: true, slowMode: false, theme: 0, live: false,
+      sendTo: 'ruta', amount: '', lastSent: '', coin: 'BTC', autoXmr: true, depConvert: true, wdMode: 0,
+      src: { BTC: true, ETH: true, USDT: true, LTC: true },
+      payCard: true, hideBal: false, panic: true, showSeed: false, savedFile: false,
+      bizAway: true, bizQuick: true, bizCatalog: false, unread: { ruta: 2, hike: 5, news: 1 },
+      vFolder: null, folderName: null, txFilter: 'all', sentTx: [],
+      vFolders: [{ id: 'docs', name: 'Documents' }, { id: 'photos', name: 'Photos' }, { id: 'work', name: 'Work' }],
+      msgs: {
+        ruta: [
+          { from: 'them', text: 'Hey! Thanks for last night', time: '21:02' },
+          { from: 'me', text: 'Anytime. Can you send your half for dinner?', time: '21:05' },
+          { from: 'them', kind: 'pay', text: '24.00', time: '21:14' },
+          { from: 'them', kind: 'file', text: 'lease_agreement.pdf', time: '21:15' },
+          { from: 'them', text: 'Here is the lease, keep it in your files', time: '21:15' }
+        ],
+        hike: [
+          { from: 'them', who: 'tomas', text: 'Saturday 8:00 at the station', time: '18:40' },
+          { from: 'them', who: 'greta', text: 'I will bring a thermos of tea', time: '18:52' },
+          { from: 'me', text: 'I am in. Who is buying tickets?', time: '19:01' },
+          { from: 'them', who: 'tomas', text: 'I will, send me €6 each', time: '19:03' }
+        ],
+        news: [
+          { from: 'them', text: 'Arca v0.2: card pairing, chats and Monero payments.', time: '12:00' },
+          { from: 'them', text: 'Reminder: never show anyone your recovery phrase. Arca will never ask for it.', time: '15:30' }
+        ],
+        mantas: [
+          { from: 'me', text: 'Tomorrow at 10 works?', time: 'Yesterday' },
+          { from: 'them', text: 'Sounds good', time: 'Yesterday' }
+        ],
+        bakery: [
+          { from: 'them', text: 'Hi! We are closed right now and will reply from 8:00. Feel free to leave your order here.', time: '07:12' }
+        ]
+      }
+    };
+    this.timers = [];
+  }
+  componentDidMount() {
+    this.tick = setInterval(() => {
+      if (this.state.conf < 10 && !this.reduced() && !this.state.tap) this.setState({ conf: this.state.conf + 1 });
+    }, 3000);
+  }
+  componentWillUnmount() { clearInterval(this.tick); this.timers.forEach(clearTimeout); }
+  reduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  buzz(kind) { try { if (window.arcaHaptic) window.arcaHaptic(kind); else if (navigator.vibrate) navigator.vibrate(kind === 'success' ? [12, 60, 18] : 10); } catch (_) {} }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  say(t) { this.setState({ toast: t }); clearTimeout(this.toastT); this.toastT = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  eur(c) { const s = (Math.abs(c) / 100).toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + s[1]; }
+  xmr(c) { return (c / 100 / 157.62).toFixed(4); }
+  toggleRow(on) { return { bg: on ? '#2FB574' : 'rgba(255,255,255,.16)', knob: on ? '22px' : '2px', on: on ? 'true' : 'false' }; }
+  finishTap() {
+    const s = this.state, t = s.tap; if (!t) return;
+    const e = this.eur(t.c), mine = { from: 'me', kind: 'pay', text: e, time: 'now' };
+    if (t.mode === 'quick') {
+      this.setState({ tap: null, tapStage: null, bal: s.bal - t.c, sentTx: [{ to: t.to, c: t.c }, ...s.sentTx], msgs: { ...s.msgs, [t.chatId]: [...s.msgs[t.chatId], mine] } });
+      this.say('Sent €' + e + ' to @' + t.to);
+    } else {
+      const target = { ruta: 'ruta', mantas_k: 'mantas' }[t.to];
+      const msgs = target ? { ...s.msgs, [target]: [...s.msgs[target], mine] } : s.msgs;
+      this.setState({ tap: null, tapStage: null, sub: 'done', lastSent: e, bal: s.bal - t.c, msgs, sentTx: [{ to: t.to, c: t.c }, ...s.sentTx] });
+    }
+  }
+  segs(n) { const a = []; for (let i = 0; i < 10; i++) a.push(i < n ? '#4CC38A' : 'rgba(255,255,255,.12)'); return a; }
+
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const ACC = '#9DB2FF', INK = '#F2F3F5', GREEN = '#4CC38A';
+    const tint = (hex) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',.16)'; };
+    const grad = (c) => 'linear-gradient(140deg,' + c + ',' + c + '66)';
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
+    const chats = [
+      { id: 'ruta', name: 'Ruta', handle: 'ruta', kind: 'dm', color: '#7B6CF6', last: 'Here is the lease, keep it in your files', time: '21:15' },
+      { id: 'hike', name: 'Mountain Hike', kind: 'group', color: '#2E9C8F', last: 'tomas: I will, send me €6 each', time: '19:03', members: 14 },
+      { id: 'news', name: 'Arca News', kind: 'channel', color: '#5B7BE0', last: 'Reminder: never show anyone your recovery…', time: '15:30', members: '2,140' },
+      { id: 'mantas', name: 'Mantas', handle: 'mantas_k', kind: 'dm', color: '#3F7FD9', last: 'Sounds good', time: 'Yesterday' },
+      { id: 'bakery', name: 'Pretzel Bakery', handle: 'pretzel', kind: 'biz', color: '#C2508A', last: 'Hi! We are closed right now…', time: '07:12' }
+    ].map((c) => ({ ...c, initials: ini(c.name), tint: tint(c.color), grad: grad(c.color) }));
+    const kindLabel = { dm: '', group: 'group', channel: 'channel', biz: 'business' };
+    const fmap = { all: () => true, dm: (c) => c.kind === 'dm' || c.kind === 'biz', group: (c) => c.kind === 'group', channel: (c) => c.kind === 'channel' };
+    const cq = (s.cq || '').toLowerCase().replace('@', '');
+    const chatList = chats.filter(fmap[s.folder]).filter((c) => !cq || c.name.toLowerCase().includes(cq) || (c.handle || '').includes(cq)).map((c) => {
+      const last = (s.msgs[c.id] || []).slice(-1)[0];
+      const mine = last && last.from === 'me';
+      const n = s.unread[c.id] || 0;
+      return { ...c, kindLabel: kindLabel[c.kind],
+        last: mine ? 'You: ' + (last.kind === 'pay' ? 'sent €' + last.text : last.text) : c.last, time: mine && last.time === 'now' ? 'now' : c.time,
+        unread: n, hasUnread: n > 0,
+        open: () => set({ sub: 'chat', chatId: c.id, unread: { ...s.unread, [c.id]: 0 } }) };
+    });
+    const chat = chats.find((c) => c.id === s.chatId) || { name: '', initials: '', color: ACC, tint: tint(ACC), grad: grad(ACC) };
+    const done = s.conf >= 10;
+    const minsLeft = (10 - s.conf) * 2;
+    const confLeft = done ? 'Ready to spend' : '~' + minsLeft + ' min left';
+    const confText = done ? 'Fully confirmed by the Monero network. You can spend it now.' : 'The money is already yours. You can spend it once the Monero network finishes confirming.';
+    const themesBg = ['transparent', '#0A1413', '#120E1A', '#0B101C'];
+
+    const messages = (s.msgs[s.chatId] || []).map((m) => {
+      const mine = m.from === 'me';
+      const isPay = m.kind === 'pay', isFile = m.kind === 'file';
+      let status = '', segs = [], rc = 0;
+      if (isPay && !mine) { status = done ? 'Confirmed · ready to spend' : 'Clearing · ≈ ' + minsLeft + ' min'; segs = this.segs(s.conf); rc = s.conf; }
+      if (isPay && mine) { status = 'Delivered · clearing ≈ 18 min'; segs = this.segs(1); rc = 1; }
+      const ringDash = (34.56 * rc / 10).toFixed(2) + ' 40';
+      return { ...m, text: isPay ? '€' + m.text : m.text, isText: !isPay && !isFile, isPay, isFile, align: mine ? 'flex-end' : 'flex-start',
+        bg: mine ? '#2A2B31' : '#1C1C1F', bd: 'transparent', ringDash, showWho: !!m.who && !mine, who: '@' + (m.who || ''),
+        status, segs, payLabel: mine ? 'You sent' : (m.who ? '@' + m.who : (chats.find((c) => c.id === s.chatId) || {}).name) + ' sent you', payColor: mine ? INK : GREEN };
+    });
+
+    const tabDefs = [{ id: 'chats', label: 'Chats', ic: 0 }, { id: 'pay', label: 'Pay', ic: 3 }, { id: 'vault', label: 'Files', ic: 2 }, { id: 'me', label: 'Profile', ic: 4 }];
+    const tabTitles = { chats: 'Chats', pay: 'Pay', vault: 'Files', money: 'Wallet', me: 'Profile' };
+
+    const amt = s.amount === '' ? '0' : s.amount;
+    const amtCents = Math.round(parseFloat(amt) * 100) || 0;
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => ({ label: k, aria: k === '⌫' ? 'Delete' : k, press: () => {
+      let a = this.state.amount;
+      if (k === '⌫') a = a.slice(0, -1);
+      else if (k === '.') { if (!a.includes('.')) a = (a || '0') + '.'; }
+      else if (!(a.includes('.') && a.split('.')[1].length >= 2) && a.length < 7) a = (a === '0' ? '' : a) + k;
+      set({ amount: a });
+    } }));
+    const recipients = ['ruta', 'mantas_k', 'tomas', 'pretzel'].map((h) => ({ handle: h,
+      border: s.sendTo === h ? ACC : 'rgba(255,255,255,.1)', bg: s.sendTo === h ? 'rgba(157,178,255,.16)' : 'rgba(255,255,255,.045)', fg: s.sendTo === h ? ACC : INK, pick: () => set({ sendTo: h }) }));
+
+    let seedN = s.coin.charCodeAt(0) * 31 + s.coin.length;
+    const rnd = () => { seedN = (seedN * 9301 + 49297) % 233280; return seedN / 233280; };
+    const qr = [];
+    for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+      const inF = (fx, fy) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7;
+      const fin = (fx, fy) => { const dx = x - fx, dy = y - fy; return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4); };
+      let on;
+      if (inF(0, 0)) on = fin(0, 0); else if (inF(18, 0)) on = fin(18, 0); else if (inF(0, 18)) on = fin(0, 18); else on = rnd() > 0.52;
+      qr.push(on ? '#0A0B0D' : 'transparent');
+    }
+    const addrs = { BTC: 'bc1q7h3xk9m2fz0p4yq8l6w5ve3t8n2rjs4cd0a9u', ETH: '0x8F3a1C92bE47d05A6c3E9b1D2f7A40cE5B9d61F2', USDT: 'TQ5n8VbR2kLmX9pZ4wYc7Hs3JdFa6GtE1u', LTC: 'ltc1q9x4m7k2v8d3n5p0r6s1t4w2y8z3a5c7e9g', XMR: '4AdUndXHHZ6cfufTMvppY6JwXNouMBzSkbLYfpAV5Usx3skxNgYeYTRj5UzqtReoS44qo9mtmXCqY45DJ852K5Jv2684Rge' };
+
+    const lockOptsDef = [['now', 'Immediately'], ['1m', 'After 1 minute'], ['5m', 'After 5 minutes'], ['1h', 'After 1 hour'], ['never', 'Never']];
+    const lockName = (lockOptsDef.find((o) => o[0] === s.lock) || ['', ''])[1];
+
+    const mkToggles = (defs) => defs.map(([key, label, sub]) => ({ label, sub, ...this.toggleRow(s[key]), toggle: () => set({ [key]: !this.state[key] }) }));
+    const handle = s.username || 'emilis';
+    const ab = this.toggleRow(s.autoXmr), db = this.toggleRow(s.depConvert);
+    const isDm = chat.kind === 'dm' || chat.kind === 'biz';
+    const canWrite = isDm || (chat.kind === 'group' && s.membersWrite);
+    const scanLabels = ['Card detected', 'Creating keys on the card', 'Account ready'];
+    const userOk = /^[a-z0-9_]{4,20}$/.test(s.username);
+    const taken = ['admin', 'arcanum', 'ruta', 'tomas'].includes(s.username);
+    const subTitles = { chat: chat.name, info: 'Manage group', send: 'Amount', pick: 'Send money', tx: 'Transaction', done: '', deposit: 'Deposit', withdraw: 'Withdraw', settings: 'Security & lock', backup: 'Backup', premium: 'Membership', business: 'Business mode', biz: 'Business', asset: ({ XMR: 'Monero', BTC: 'Bitcoin', ETH: 'Ethereum', USDT: 'Tether', LTC: 'Litecoin' })[s.assetSym || 'XMR'] };
+    const subSubs = { chat: chat.kind === 'group' ? chat.members + ' members · 3 online' : chat.kind === 'channel' ? chat.members + ' subscribers' : chat.kind === 'biz' ? 'business · opens at 8:00' : 'last seen recently' };
+
+    // files
+    const allFiles = [
+      ...(s.savedFile ? [{ ext: 'PDF', name: 'lease_agreement.pdf', meta: 'From @ruta · just now · 240 KB', f: null }] : []),
+      { ext: 'M4A', name: 'voice_note_03.m4a', meta: 'Mine · Monday · 1.2 MB', f: null },
+      { ext: 'ZIP', name: 'project_files.zip', meta: 'Mine · 1 month ago · 402 MB', f: null },
+      { ext: 'PDF', name: 'invoice_november.pdf', meta: 'From @pretzel · 2 weeks ago · 96 KB', f: 'docs' },
+      { ext: 'PDF', name: 'passport_scan.pdf', meta: 'Mine · 3 months ago · 1.8 MB', f: 'docs' },
+      { ext: 'JPG', name: 'IMG_2041.jpg', meta: 'From @tomas · yesterday · 3.1 MB', f: 'photos' },
+      { ext: 'JPG', name: 'IMG_2042.jpg', meta: 'From @tomas · yesterday · 2.7 MB', f: 'photos' },
+      { ext: 'HEIC', name: 'IMG_1988.heic', meta: 'Mine · last week · 2.2 MB', f: 'photos' }
+    ];
+    const curFolder = s.vFolders.find((f) => f.id === s.vFolder);
+    const vq = (s.vq || '').trim().toLowerCase();
+    const tones = { PDF: '#FF8A80', JPG: '#8FB8FF', HEIC: '#8FB8FF', ZIP: '#C7CAD1', M4A: '#B79CFF' };
+    const vaultFiles = (vq ? allFiles.filter((f) => f.name.toLowerCase().includes(vq)) : allFiles.filter((f) => f.f === s.vFolder)).map((f) => ({ ...f, tone: tones[f.ext] || '#C7CAD1' }));
+    const vaultFolders = s.vFolder || vq ? [] : s.vFolders.map((f, gi) => { const n = allFiles.filter((x) => x.f === f.id).length; return { gid: gi, name: f.name, count: n === 1 ? '1 item' : n + ' items', open: () => set({ vFolder: f.id, folderName: null }) }; });
+
+    // wallet sources
+    const srcKeys = ['BTC', 'ETH', 'USDT', 'LTC'];
+    const allOn = srcKeys.every((k) => s.src[k]);
+    const chip = (on) => ({ on: on ? 'true' : 'false', border: on ? ACC : 'rgba(255,255,255,.1)', bg: on ? 'rgba(157,178,255,.16)' : 'transparent', fg: on ? ACC : '#9A9FAB' });
+    const srcChips = [{ label: 'All', ...chip(allOn), pick: () => set({ src: { BTC: !allOn, ETH: !allOn, USDT: !allOn, LTC: !allOn } }) }]
+      .concat(srcKeys.map((k) => ({ label: k, ...chip(s.src[k]), pick: () => set({ src: { ...s.src, [k]: !s.src[k] } }) })));
+    const picked = srcKeys.filter((k) => s.src[k]);
+    const autoNote = !s.autoXmr ? 'Auto-convert is off. Payments use only your Monero balance.' : picked.length === 0 ? 'Payments use only your Monero balance.'
+      : 'Payments are sent in Monero. If it runs short, ' + (allOn ? 'your other currencies convert' : picked.join(', ') + (picked.length === 1 ? ' converts' : ' convert')) + ' automatically when you pay someone.';
+
+    const assetDefs = [
+      { sym: 'XMR', name: 'Monero', qty: this.xmr(s.bal) + ' XMR', c: s.bal, dot: '#9DB2FF' },
+      { sym: 'BTC', name: 'Bitcoin', qty: '0.00214 BTC', c: 19040, dot: '#C8A8FF' },
+      { sym: 'ETH', name: 'Ethereum', qty: '0.0500 ETH', c: 15200, dot: '#7FE0C3' },
+      { sym: 'USDT', name: 'Tether', qty: '0.00 USDT', c: 0, dot: '#8FD3FF' },
+      { sym: 'LTC', name: 'Litecoin', qty: '0.000 LTC', c: 0, dot: '#FF9DB0' }
+    ];
+    const assetSum = assetDefs.reduce((a, x) => a + x.c, 0);
+    const EXP = { XMR: ['xmrchain.net', 'https://xmrchain.net/tx/', 'https://xmrchain.net/'], BTC: ['mempool.space', 'https://mempool.space/tx/', 'https://mempool.space/'], ETH: ['Etherscan', 'https://etherscan.io/tx/', 'https://etherscan.io/'], USDT: ['Etherscan', 'https://etherscan.io/tx/', 'https://etherscan.io/'], LTC: ['Litecoin explorer', 'https://litecoinspace.org/tx/', 'https://litecoinspace.org/'] };
+    const fakeId = (seed) => { let h = 2166136261, out = ''; for (let i = 0; i < 64; i++) { h = Math.imul(h ^ (seed.charCodeAt(i % seed.length) + i), 16777619); out += ((h >>> 0) % 16).toString(16); } return out; };
+    const aDef = assetDefs.find((a) => a.sym === (s.assetSym || 'XMR')) || assetDefs[0];
+    const IN = 'M12 5v14M6 13l6 6 6-6', OUT = 'M12 19V5M6 11l6-6 6 6', CONV = 'M7 7h11l-3-3M17 17H6l3 3';
+    const hist = {
+      XMR: [['Received from @ruta', 'Today · clearing', '+0.1524 XMR', '€24.00', IN], ['Sent to @tomas', 'Today 19:10', '−0.0381 XMR', '€6.00', OUT], ['Converted from BTC', 'Monday · 0.00338 BTC', '+1.9050 XMR', '€300.00', CONV], ['Sent to @pretzel', 'Sunday', '−0.0533 XMR', '€8.40', OUT], ['Received from @mantas_k', 'Dec 2', '+0.3175 XMR', '€50.00', IN]],
+      BTC: [['Converted to XMR', 'Monday', '−0.00338 BTC', '€300.00', CONV], ['Deposit', 'Monday', '+0.00552 BTC', '€490.40', IN]],
+      ETH: [['Deposit', 'Nov 28', '+0.0500 ETH', '€152.00', IN]],
+      USDT: [['Converted to XMR', 'Nov 14', '−120.00 USDT', '€113.60', CONV], ['Deposit', 'Nov 14', '+120.00 USDT', '€113.60', IN]],
+      LTC: []
+    }[aDef.sym] || [];
+    const assetTx = hist.map(([title, sub, amt, eur, icon], i) => ({ title, sub, amt, eur, icon, url: EXP[aDef.sym][1] + fakeId(aDef.sym + i) }));
+    const assetView = { sym: aDef.sym, name: aDef.name, qty: aDef.qty, eur: '€' + this.eur(aDef.c), grad: grad(aDef.sym === 'XMR' ? '#3F7FD9' : aDef.sym === 'BTC' ? '#7A5CC8' : aDef.sym === 'ETH' ? '#2E9C8F' : aDef.sym === 'USDT' ? '#3E8FB8' : '#B8566F'), explorer: EXP[aDef.sym][2], explorerName: EXP[aDef.sym][0],
+      note: aDef.sym === 'XMR' ? 'On Monero, explorers show that a transaction exists and its confirmations. Amounts and addresses stay hidden.' : 'This network is public: anyone with the address can see these amounts. Converting to Monero keeps future payments private.' };
+    const qm = isDm && /^€?\d{1,5}([.,]\d{1,2})?€?$/.test(s.draft.trim()) ? Math.round(parseFloat(s.draft.replace(/€/g, '').replace(',', '.')) * 100) : 0;
+    const peopleDefs = [['Ruta', 'ruta', '#7B6CF6'], ['Mantas', 'mantas_k', '#3F7FD9'], ['Tomas', 'tomas', '#2E9C8F'], ['Greta', 'greta', '#C2508A'], ['Pretzel Bakery', 'pretzel', '#5B7BE0'], ['Lukas', 'lukas', '#8A63D2']];
+    const pq = (s.pq || '').toLowerCase().replace('@', '');
+    const people = peopleDefs.filter((d) => !pq || d[0].toLowerCase().includes(pq) || d[1].includes(pq)).map(([name, handle, color]) => ({ name, handle, color, tint: tint(color), grad: grad(color), initial: name[0], pick: () => set({ sendTo: handle, sub: 'send', amount: '' }) }));
+    const toDef = peopleDefs.find((d) => d[1] === s.sendTo) || ['', s.sendTo, ACC];
+    const txHash = (str) => { let h = 2166136261, out = ''; for (let k = 0; k < 64; k++) { h ^= str.charCodeAt(k % str.length) + k; h = Math.imul(h, 16777619) >>> 0; out += (h & 15).toString(16); } return out; };
+    const pcol = { ruta: '#7B6CF6', mantas_k: '#3F7FD9', tomas: '#2E9C8F', greta: '#C2508A', pretzel: '#C2508A', lukas: '#5B7BE0' };
+    const allTx = s.sentTx.map((t) => ({ dir: 'out', initials: t.to[0].toUpperCase(), name: '@' + t.to, when: 'Today, just now', conf: 1, sub: 'Just now · clearing', amount: '−€' + this.eur(t.c), xmr: '−' + this.xmr(t.c) + ' XMR', color: INK, col: pcol[t.to] || '#5B7BE0' })).concat([
+      { dir: 'in', initials: 'R', name: 'Ruta', when: '17 Dec 2026, 21:14', conf: s.conf, sub: done ? 'Today 21:14' : 'Clearing · ≈ ' + minsLeft + ' min', amount: '+€24.00', xmr: '+0.1523 XMR', color: INK, col: '#7B6CF6', ring: !done },
+      { dir: 'out', initials: 'T', name: 'Tomas', when: '17 Dec 2026, 19:10', conf: 10, sub: 'Today 19:10', amount: '−€6.00', xmr: '−0.0381 XMR', color: INK, col: '#2E9C8F' },
+      { dir: 'in', initials: '⇅', name: 'Deposit BTC', when: '14 Dec 2026, 16:42', conf: 10, sub: 'Converted to XMR · Monday', amount: '+€300.00', xmr: '+1.9033 XMR', color: INK, col: '#C9852B' },
+      { dir: 'out', initials: 'P', name: 'Pretzel Bakery', when: '13 Dec 2026, 11:05', conf: 10, sub: 'Sunday', amount: '−€8.40', xmr: '−0.0533 XMR', color: INK, col: '#C2508A' }
+    ]).map((t, i, arr) => ({ ...t, grad: grad(t.col), fs: t.initials.length > 1 ? '13px' : '15px', hasRing: !!t.ring, ringDash: (141.4 * t.conf / 10).toFixed(1) + ' 200', amtColor: t.ring ? '#8A8F99' : INK, id: txHash(t.name + t.amount + (arr.length - i)), open: () => set({ sub: 'tx', txSel: arr.length - i }) }));
+    const txPick = allTx.find((t, i) => allTx.length - i === s.txSel) || allTx[0];
+    const txDone = txPick.conf >= 10;
+    const tx = { ...txPick, url: 'https://xmrchain.net/tx/' + txPick.id, status: txDone ? 'Confirmed' : txPick.conf + ' of 10 confirmations', stBg: txDone ? 'rgba(76,195,138,.14)' : 'rgba(157,178,255,.16)', stFg: txDone ? '#4CC38A' : ACC };
+    const txRows = [
+      { k: txPick.dir === 'in' ? 'From' : 'To', v: txPick.name },
+      { k: 'Date and time', v: txPick.when },
+      { k: 'Amount', v: txPick.amount.replace(/[+−]/, '') },
+      { k: 'In Monero', v: txPick.xmr.replace(/[+−]/, '') },
+      { k: 'Rate', v: '1 XMR = €157.62' },
+      { k: 'Network fee', v: txPick.dir === 'out' ? '€0.01' : 'Paid by sender' },
+      { k: 'Confirmations', v: txDone ? '10+' : txPick.conf + ' of 10 · ≈ ' + (10 - txPick.conf) * 2 + ' min' }
+    ];
+    const doSend = () => { if (!s.draft.trim()) return; try { const d = document.getElementById('draft'); if (d) d.focus(); } catch (_) {} set({ draft: '', draftH: 40, msgs: { ...s.msgs, [s.chatId]: [...s.msgs[s.chatId], { from: 'me', text: s.draft.trim(), time: 'now' }] } }); };
+    return {
+      isWelcome: s.screen === 'welcome', isScan: s.screen === 'scan', isUsername: s.screen === 'username', isHello: s.screen === 'app' && !!s.hello, appAnim: s.hello ? 'appIn 1s cubic-bezier(.22,1,.36,1) 1.6s both' : 'appIn .6s cubic-bezier(.32,.72,0,1) both', meInitial: (s.username || 'a')[0].toUpperCase(), isLock: s.screen === 'lock', isApp: s.screen === 'app',
+      startScan: () => set({ screen: 'scan', scanStep: 0 }),
+      orderCard: () => this.say('Card shop opens here: coming next'),
+      scanIdle: s.scanStep === 0,
+      scanTitle: s.scanStep === 0 ? 'Hold your card to the phone' : s.scanStep < 3 ? 'Keep it still…' : 'All set',
+      scanText: s.scanStep === 0 ? 'Keep the card near the top of your phone until you see a confirmation.' : 'Your private key is created on the card and never leaves it.',
+      scanSteps: scanLabels.map((l, i) => ({ color: s.scanStep > i ? INK : 'rgba(255,255,255,.14)' })),
+      scanStatus: s.scanStep === 0 ? '' : scanLabels[s.scanStep - 1], scanAria: 'Step ' + s.scanStep + ' of 3',
+      runScan: () => { this.buzz('tap'); set({ scanStep: 1 }); this.later(() => set({ scanStep: 2 }), 900); this.later(() => { this.buzz('success'); set({ scanStep: 3 }); }, 1900); this.later(() => set({ screen: 'username' }), 2700); },
+      username: s.username,
+      onUser: (e) => set({ username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20) }),
+      userHint: s.username === '' ? '4 to 20 characters. Letters, numbers and underscores.' : taken ? '@' + s.username + ' is taken' : userOk ? '@' + s.username + ' is available' : 'Keep going, at least 4 characters',
+      userHintColor: userOk && !taken ? '#9A9FAB' : s.username === '' || !taken ? '#7D8390' : '#FF9D9D',
+      userInvalid: !userOk || taken, userGood: userOk && !taken, userRing: s.username !== '' && !userOk && (taken || s.username.length >= 4) || taken ? 'rgba(255,107,107,.45)' : 'transparent', userBtnBg: userOk && !taken ? INK : '#4A4D55',
+      finishOnboarding: () => { try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (_) {} set({ screen: 'app', tab: 'chats', sub: null, hello: true }); this.later(() => set({ hello: false }), 2900); },
+      goLock: () => set({ screen: 'lock', sub: null }),
+      unlock: () => set({ screen: 'app' }),
+      lockLabel: lockName.toLowerCase(),
+      tabTitle: tabTitles[s.tab],
+      tabChats: s.tab === 'chats', tabNotChats: s.tab !== 'chats', tabPay: s.tab === 'pay' && s.payView !== 'wallet', tabPayAny: s.tab === 'pay', payBtn1: () => s.payView === 'wallet' ? set({ sub: 'deposit' }) : set({ sub: 'pick', pq: '', sendFromChat: false }), payBtn2: () => s.payView === 'wallet' ? set({ sub: 'withdraw' }) : this.say('Payment requests: coming next'),
+      payLabel1: s.payView === 'wallet' ? 'Deposit' : 'Send', payLabel2: s.payView === 'wallet' ? 'Withdraw' : 'Request', payIcon1: s.payView === 'wallet' ? 'M12 4v12M6 10l6 6 6-6M5 20h14' : 'M12 19V5M6 11l6-6 6 6', payIcon2: s.payView === 'wallet' ? 'M12 16V4M6 10l6-6 6 6M5 20h14' : 'M12 5v14M6 13l6 6 6-6', tabVault: s.tab === 'vault', tabMoney: s.tab === 'pay' && s.payView === 'wallet',
+      payViews: [['pay', 'Pay'], ['wallet', 'Wallet']].map(([id, label]) => { const on = (s.payView || 'pay') === id; return { label, on: on ? 'true' : 'false', bg: on ? '#F2F3F5' : 'transparent', fg: on ? '#0A0B0D' : '#C7CAD1', pick: () => set({ payView: id }) }; }), tabMe: s.tab === 'me',
+      tabs: tabDefs.map((t, i) => { const on = s.tab === t.id; const unr = Object.values(s.unread).reduce((a, n) => a + n, 0); const badge = i === 0 && unr > 0 ? String(unr) : t.id === 'me' ? '!' : ''; const o = { ...t, cur: on ? 'page' : 'false', color: on ? '#8FB8FF' : '#FFFFFF', bg: on ? 'rgba(255,255,255,.09)' : 'transparent', sh: 'none', hasBadge: !!badge, badge, pick: () => set({ tab: t.id }) }; for (let k = 0; k < 5; k++) { o['o' + k] = false; o['a' + k] = t.ic === k; } return o; }),
+      folders: [['all', 'All'], ['dm', 'Direct'], ['group', 'Groups'], ['channel', 'Channels']].map(([id, label]) => ({ label,
+        bg: s.folder === id ? '#F2F3F5' : 'transparent', fg: s.folder === id ? '#0A0B0D' : '#8A8F99', bd: s.folder === id ? '#F2F3F5' : 'rgba(255,255,255,.12)', pick: () => set({ folder: id }) })),
+      searchOpen: !!s.searchOpen, toggleSearch: () => set({ searchOpen: !s.searchOpen, cq: '' }), cq: s.cq || '', onCq: (e) => set({ cq: e.target.value }), scanPay: () => this.say('Scan a payment QR code: coming next'),
+      chatList, newGroup: () => this.say('New chat, group or channel: coming next'),
+      balTotal: s.hideBal ? '•••' : this.eur(s.bal), balSpend: s.hideBal ? '•••' : this.eur(s.bal - (done ? 0 : s.pending)), balXmr: s.hideBal ? '•••' : this.xmr(s.bal),
+      conf: s.conf, segs: this.segs(s.conf), confLeft, confText,
+      confLine: done ? 'Confirmed · ready to spend' : s.conf + ' of 10 confirmations · ≈ ' + minsLeft + ' min',
+      toggleInfo: () => set({ info: !s.info }), showInfo: !!s.info, infoOpen: s.info ? 'true' : 'false',
+      confBadge: done ? 'Confirmed' : 'Confirming', confColor: done ? GREEN : ACC,
+      confAria: s.conf + ' of 10 network confirmations',
+      txs: allTx.filter((t) => s.txFilter === 'all' || t.dir === s.txFilter),
+      txTabs: [['all', 'All'], ['in', 'In'], ['out', 'Out']].map(([id, label]) => ({ label, on: s.txFilter === id ? 'true' : 'false', bg: s.txFilter === id ? '#F2F3F5' : 'transparent', fg: s.txFilter === id ? '#0A0B0D' : '#8A8F99', bd: s.txFilter === id ? '#F2F3F5' : 'rgba(255,255,255,.12)', pick: () => set({ txFilter: id }) })),
+      balInt: s.hideBal ? '•••' : this.eur(s.bal).split('.')[0], balDec: s.hideBal ? '' : '.' + this.eur(s.bal).split('.')[1],
+      recvTotal: this.eur(32400), sentTotal: this.eur(1440 + s.sentTx.reduce((a, t) => a + t.c, 0)),
+      openSend: () => set({ sub: 'pick', pq: '', sendFromChat: false }),
+      subIsTx: s.sub === 'tx', tx, txRows, copyTx: () => this.say('Transaction ID copied'),
+      subIsPick: s.sub === 'pick', people, noPeople: people.length === 0, pq: s.pq || '', onPq: (e) => set({ pq: e.target.value }), pickTitle: pq ? 'Results' : 'Recent',
+      toInitial: (toDef[0] || toDef[1] || '?')[0].toUpperCase(), toColor: toDef[2], toTint: tint(toDef[2]), toGrad: grad(toDef[2]), toName: toDef[0] || '@' + s.sendTo, canChangeTo: !s.sendFromChat, seeAll: () => this.say('Full history: coming next'), payMore: () => this.say('Withdraw, statements and limits: coming next'), requestMoney: () => this.say('Payment requests: coming next'),
+      openDeposit: () => set({ sub: 'deposit' }), openWithdraw: () => set({ sub: 'withdraw' }),
+      vq: s.vq || '', onVq: (e) => set({ vq: e.target.value }), filesTitle: vq ? 'Results' : s.vFolder ? 'Files' : 'Recents', emptyText: vq ? 'No files found.' : 'This folder is empty. Tap + to add a file.',
+      inFolder: !!s.vFolder && !vq, atRoot: !s.vFolder, vaultTitle: curFolder ? curFolder.name : 'All files',
+      vaultUp: () => set({ vFolder: null, vq: '' }),
+      startFolder: () => set({ folderName: '', vFolder: null, vq: '' }), namingFolder: s.folderName !== null && !s.vFolder, folderName: s.folderName || '',
+      onFolderName: (e) => set({ folderName: e.target.value.slice(0, 30) }), cancelFolder: () => set({ folderName: null }),
+      createFolder: () => { const name = (s.folderName || '').trim() || 'New folder'; set({ vFolders: [...s.vFolders, { id: 'f' + Date.now(), name }], folderName: null }); this.say('Folder “' + name + '” created'); },
+      vaultFolders, hasFolders: vaultFolders.length > 0, vaultFiles, hasFiles: vaultFiles.length > 0, emptyFolder: (!!s.vFolder || !!vq) && vaultFiles.length === 0,
+      vaultStats: allFiles.length + ' files · 414 MB used · 38 GB free on this phone',
+      vaultAdd: () => this.say('The file would be encrypted with your card key and saved here'),
+      toggleAuto: () => set({ autoXmr: !s.autoXmr }), autoXmr: ab.on, autoBg: ab.bg, autoKnob: s.autoXmr ? '19px' : '2px', autoOn: s.autoXmr, srcChips, autoNote, assetsHint: s.autoXmr ? 'Convert for payments' : '',
+      autoSub: s.autoXmr ? 'Used when your Monero runs short' : 'Off · Monero balance only',
+      toggleDep: () => set({ depConvert: !s.depConvert }), depOn: db.on, depBg: db.bg, depKnob: db.knob,
+      depText: s.coin === 'XMR' ? 'Already Monero, nothing to convert' : s.depConvert ? s.coin + ' becomes XMR automatically' : 'Funds stay in ' + s.coin,
+      walletInt: this.eur(s.bal + 34240).split('.')[0], walletDec: '.' + this.eur(s.bal + 34240).split('.')[1],
+      assets: assetDefs.map((a) => ({ ...a, eur: '€' + this.eur(a.c), pct: Math.round(a.c / assetSum * 100) + '%', open: () => set({ sub: 'asset', assetSym: a.sym }) })),
+      subIsAsset: s.sub === 'asset', asset: assetView, assetTx,
+      alloc: assetDefs.filter((a) => a.c > 0).map((a) => ({ w: a.c, c: a.dot })), allocLegend: assetDefs.filter((a) => a.c > 0).length + ' currencies',
+      srcRows: assetDefs.slice(1).map((a) => ({ name: a.name, dot: a.dot, eur: '€' + this.eur(a.c), on: s.src[a.sym] ? 'true' : 'false',
+        ring: s.src[a.sym] ? ACC : 'rgba(255,255,255,.25)', fill: s.src[a.sym] ? ACC : 'transparent', tick: s.src[a.sym] ? '#0A0B0D' : 'transparent',
+        toggle: () => set({ src: { ...this.state.src, [a.sym]: !this.state.src[a.sym] } }) })),
+      toggleChoose: () => set({ chooseOpen: !s.chooseOpen }), chooseOpen: s.chooseOpen ? 'true' : 'false', showChoose: s.autoXmr && !!s.chooseOpen, autoOff: !s.autoXmr,
+      chooseLabel: picked.length === 0 ? 'Choose currencies' : (allOn ? 'All currencies' : picked.join(', ')) + ' · Change',
+      chooseRot: s.chooseOpen ? 'rotate(180deg)' : 'none',
+      meInitial: handle[0].toUpperCase(), handle,
+      premium: s.premium, meSub: s.premium ? 'Arca member' : 'Signed in with card · no phone number',
+      meRows: [
+        { label: 'Membership', note: s.premium ? 'Active' : '€3.99 / month', noteColor: s.premium ? '#9A9FAB' : '#8FB8FF', open: () => set({ sub: 'premium' }) },
+        { label: 'Business mode', note: s.premium ? 'On' : 'Members', noteColor: '#9A9FAB', open: () => set({ sub: 'business' }) },
+        { label: 'Security & lock', note: lockName, noteColor: '#9A9FAB', open: () => set({ sub: 'settings' }) },
+        { label: 'Backup', note: 'Not set up', noteColor: '#FF9D9D', open: () => set({ sub: 'backup' }) },
+        { label: 'Profile appearance', note: s.premium ? '' : 'Members', noteColor: '#9A9FAB', open: () => s.premium ? this.say('Colors, background and animated avatar') : set({ sub: 'premium' }) }
+      ].map((r, i) => ({ ...r, k0: i === 0, k1: i === 1, k2: i === 2, k3: i === 3, k4: i === 4, ic: ['#3F7FD9', '#5B6BD6', '#4A5568', '#B8566F', '#7A5CC8'][i] })),
+      hasSub: !!s.sub && s.screen === 'app',
+      back: () => set({ sub: s.sub === 'info' || s.sub === 'biz' ? 'chat' : s.sub === 'send' ? (s.sendFromChat ? 'chat' : 'pick') : null, sendFromChat: s.sub === 'send' ? false : s.sendFromChat }),
+      closeAll: () => set({ sub: s.sendFromChat ? 'chat' : null, sendFromChat: false }),
+      subTitle: subTitles[s.sub] || '', subSubtitle: subSubs[s.sub] || '',
+      subHasAvatar: false, subIsChat: s.sub === 'chat', subNotChat: s.sub !== 'chat',
+      chatCalls: chat.kind !== 'channel', noChatCalls: chat.kind === 'channel',
+      callVoice: () => this.say('Encrypted voice call with ' + chat.name + ': coming next'), callVideo: () => this.say('Encrypted video call with ' + chat.name + ': coming next'),
+      attach: () => { set({ plusOpen: false }); this.say('Photos and files: coming next'); },
+      plusOpen: !!s.plusOpen, plusRot: s.plusOpen ? 'rotate(45deg)' : 'none', togglePlus: () => set({ plusOpen: !s.plusOpen }), closePlus: () => set({ plusOpen: false }), isDmChat: isDm,
+      showMic: !s.draft.trim(), micLabel: s.draft.trim() ? 'Send message' : 'Voice message', sendBg: s.draft.trim() ? '#0A84FF' : 'transparent', sendSize: s.draft.trim() ? '34px' : '40px', draftH: s.draftH || 40,
+      showSendBtn: !!s.draft.trim(), subIsInfo: s.sub === 'info', subIsSend: s.sub === 'send', subIsDone: s.sub === 'done',
+      subIsDeposit: s.sub === 'deposit', subIsWithdraw: s.sub === 'withdraw', subIsSettings: s.sub === 'settings', subIsBackup: s.sub === 'backup',
+      subIsPremium: s.sub === 'premium', subIsBusiness: s.sub === 'business',
+      chat, chatBg: themesBg[s.theme], messages,
+      chatAction: () => chat.kind === 'group' || chat.kind === 'channel' ? set({ sub: 'info' }) : chat.kind === 'biz' ? set({ sub: 'biz' }) : this.say('Profile of @' + (chat.handle || '')),
+      chatActionLabel: chat.kind === 'group' || chat.kind === 'channel' ? 'Manage group' : 'Profile',
+      canWrite, cantWrite: !canWrite, chatIsDm: isDm,
+      readonlyText: chat.kind === 'channel' ? 'Only admins can post in this channel' : 'An admin turned off messages from members',
+      showQuickPay: qm > 0 && qm <= s.bal, quickLabel: 'Send €' + this.eur(qm) + ' to @' + (chat.handle || ''),
+      quickPay: () => set({ draft: '', draftH: 40, tap: { c: qm, to: chat.handle, mode: 'quick', chatId: s.chatId }, tapStage: 'wait' }),
+      draft: s.draft, onDraft: (e) => { const t = e.target; let h = 40; try { const prev = t.style.height; t.style.height = '40px'; h = Math.max(40, Math.min(120, t.scrollHeight + 2)); t.style.height = prev; } catch (_) {} set({ draft: t.value, draftH: h }); },
+      micOrSend: () => { if (s.draft.trim()) doSend(); else this.say('Voice messages: coming next'); },
+      sendMsg: () => doSend(),
+      sendFromChat: () => set({ plusOpen: false, sub: 'send', sendTo: chat.handle || 'ruta', amount: '', sendFromChat: true }),
+      saveFile: () => { if (!s.savedFile) { set({ savedFile: true }); this.say('Saved to your encrypted files'); } },
+      saveLabel: s.savedFile ? 'Saved to Files' : 'Save to Files',
+      rename: () => this.say('Rename'), changePhoto: () => this.say('Change photo'), invite: () => this.say('Invite link copied'),
+      toggleLive: () => set({ live: !s.live }), liveLabel: s.live ? 'End live stream' : 'Start live stream',
+      liveBg: s.live ? 'rgba(255,107,107,.16)' : INK, liveFg: s.live ? '#FF9D9D' : '#0A0B0D',
+      groupToggles: mkToggles([['membersWrite', 'Members can send messages', 'When off, only admins can post'], ['mute', 'Mute notifications', 'Only for you'], ['slowMode', 'Slow mode', 'One message every 30 seconds']]),
+      themes: ['Glass', 'Pine', 'Plum', 'Midnight'].map((l, i) => ({ label: l, bg: i === 0 ? 'rgba(255,255,255,.05)' : themesBg[i], ring: s.theme === i ? ACC : 'rgba(255,255,255,.1)', pick: () => set({ theme: i }) })),
+      members: [['emilis', 'Owner'], ['tomas', 'Admin'], ['greta', 'Member'], ['ruta', 'Member'], ['lukas', 'Member']].map(([n, r]) => ({ name: n === 'emilis' ? handle : n, i: (n === 'emilis' ? handle : n)[0].toUpperCase(), role: r, roleColor: r === 'Member' ? '#7D8390' : ACC })),
+      recipients, keys, sendTo: s.sendTo, amountShow: s.amount === '' ? '0' : s.amount, amountXmr: this.xmr(amtCents),
+      sendDisabled: amtCents <= 0, sendBtnBg: amtCents > 0 ? INK : '#4A4D55',
+      confirmSend: () => {
+        if (amtCents <= 0) return;
+        set({ tap: { c: amtCents, to: s.sendTo, mode: 'send' }, tapStage: 'wait' });
+      },
+      tapOpen: !!s.tap, tapWait: s.tapStage === 'wait', tapReading: s.tapStage === 'reading', tapOk: s.tapStage === 'ok',
+      tapRings: s.tapStage !== 'ok', tapShowCard: s.tapStage !== 'ok',
+      tapTitle: s.tapStage === 'ok' ? 'Signed and sent' : s.tapStage === 'reading' ? 'Reading card…' : 'Tap your Arca card',
+      tapSub: s.tapStage === 'ok' ? 'Your card signed this payment' : s.tapStage === 'reading' ? 'Keep it still' : 'Hold it near the top of your phone',
+      tapAmount: s.tap ? this.eur(s.tap.c) : '', tapTo: s.tap ? s.tap.to : '', tapXmr: s.tap ? this.xmr(s.tap.c) : '',
+      tapSheetAnim: s.tapStage === 'wait' ? 'sheetUp .38s cubic-bezier(.2,.9,.25,1)' : 'none', tapFade: s.tapStage === 'wait' ? 'fadeIn .25s ease-out' : 'none',
+      cardAnim: s.tapStage === 'reading' ? 'cardRead .9s cubic-bezier(.3,.8,.3,1) forwards' : 'cardFloat 3.2s ease-in-out infinite', cardGlow: s.tapStage === 'reading' ? '.45' : '.18',
+      simTap: () => { if (this.state.tapStage !== 'wait') return; this.buzz('tap'); set({ tapStage: 'reading' }); this.later(() => { this.buzz('success'); this.setState({ tapStage: 'ok' }); }, 1200); this.later(() => this.finishTap(), 2100); },
+      cancelTap: () => { if (this.state.tapStage === 'wait') set({ tap: null, tapStage: null }); },
+      lastSent: s.lastSent,
+      coins: ['BTC', 'ETH', 'USDT', 'LTC', 'XMR'].map((c) => ({ sym: c, bg: s.coin === c ? 'rgba(8,9,11,.62)' : 'transparent', fg: s.coin === c ? INK : '#B4B8C2', pick: () => set({ coin: c }) })),
+      coin: s.coin, qr, depAddr: addrs[s.coin], copyAddr: () => this.say('Address copied'),
+      wdModes: ['To a Monero address', 'To another crypto'].map((l, i) => ({ label: l, bg: s.wdMode === i ? 'rgba(8,9,11,.62)' : 'transparent', pick: () => set({ wdMode: i }) })),
+      wdAddrLabel: s.wdMode === 0 ? 'Monero address' : 'BTC / ETH / USDT address',
+      wdPlaceholder: s.wdMode === 0 ? '4… or 8…' : 'bc1… / 0x…',
+      wdNote: s.wdMode === 0 ? 'Sent straight from your wallet. You will tap your card to confirm.' : 'Your XMR is swapped by an independent provider and sent to this address. The rate is locked before you confirm.',
+      doWithdraw: () => this.say('Prototype: withdrawal simulated'),
+      lockOpts: lockOptsDef.map(([id, label]) => ({ label, on: s.lock === id ? 'true' : 'false', check: s.lock === id ? ACC : 'transparent', pick: () => set({ lock: id }) })),
+      lockWarn: s.lock === '1h' || s.lock === 'never',
+      secToggles: mkToggles([['hideBal', 'Hide balance', 'Show ••• instead of amounts'], ['panic', 'Panic lock', 'Triple-tap anywhere to lock everything']]),
+      addBackupCard: () => this.say('Tap a new card to copy your keys onto it'),
+      seed: ['vapor', 'ladder', 'orbit', 'quiet', 'silver', 'mango', 'dune', 'ember', 'fabric', 'hollow', 'island', 'jungle', 'kettle', 'lumber', 'marble', 'noble'],
+      seedBlur: s.showSeed ? 'none' : 'blur(6px)', seedBtn: s.showSeed ? 'Hide' : 'Reveal (card required)',
+      toggleSeed: () => set({ showSeed: !s.showSeed }),
+      subIsBiz: s.sub === 'biz', chatIsBiz: chat.kind === 'biz', bizRating: '4.6', bizCount: 126 + (s.myStars ? 1 : 0), bizStarsW: '92%',
+      bizDist: [[5, 78], [4, 14], [3, 5], [2, 2], [1, 1]].map(([n, w]) => ({ n, w: w + '%' })),
+      bizMessage: () => set({ sub: 'chat' }),
+      rateTitle: s.myStars ? 'Thanks for your rating' : 'Rate ' + chat.name, rateNote: s.myStars ? 'Sent anonymously · tap a star to change it' : 'You paid €8.40 on Sunday · your rating is anonymous',
+      rateStars: [1, 2, 3, 4, 5].map((i) => ({ on: (s.myStars || 0) >= i ? 'true' : 'false', color: (s.myStars || 0) >= i ? '#F2F3F5' : 'rgba(255,255,255,.2)', aria: i + (i === 1 ? ' star' : ' stars'), pick: () => { this.buzz('tap'); set({ myStars: i }); this.say('Rating sent anonymously'); } })),
+      bizFacts: [['Ratings this month', '18'], ['Average this month', '4.7'], ['Rated by repeat customers', '64%']].map(([k, v]) => ({ k, v })),
+      togglePremium: () => { set({ premium: !s.premium }); this.say(s.premium ? 'Membership cancelled' : 'You are a member now'); },
+      codeOpen: !!s.codeOpen, codeClosed: !s.codeOpen, openCode: () => set({ codeOpen: true, mcode: '' }), mcode: s.mcode || '',
+      onMcode: (e) => set({ mcode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12).replace(/(.{4})(?=.)/g, '$1-') }),
+      codeShort: (s.mcode || '').replace(/-/g, '').length < 12, codeBtnBg: (s.mcode || '').replace(/-/g, '').length < 12 ? '#3A3C44' : '#0A84FF',
+      redeemCode: () => { this.buzz('success'); set({ premium: true, codeOpen: false, mcode: '' }); this.say('Code redeemed. You are a member until Jan 19'); },
+      memberLine: s.premium ? 'Member since Dec 2026' : 'Not a member yet',
+      premBtn: s.premium ? 'Cancel membership' : 'Become a member · €3.99 / month', premBtnBg: s.premium ? 'rgba(255,255,255,.1)' : INK, premBtnFg: s.premium ? INK : '#0A0B0D',
+      notPremium: !s.premium,
+      hours: [{ d: 'Monday – Friday', t: '08:00 – 18:00' }, { d: 'Saturday', t: '09:00 – 14:00' }, { d: 'Sunday', t: 'Closed' }],
+      bizToggles: mkToggles([['bizAway', 'Away message'], ['bizQuick', 'Quick replies (/prices, /address)'], ['bizCatalog', 'Product catalog on profile']]),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+
+// haptics: Android uses vibrate; iPhone Safari has no vibrate, but toggling a hidden system switch gives the light system tap
+(() => {
+  const lab = document.createElement('label'); lab.setAttribute('aria-hidden', 'true'); lab.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+  const sw = document.createElement('input'); sw.type = 'checkbox'; sw.setAttribute('switch', ''); sw.tabIndex = -1; lab.appendChild(sw);
+  const add = () => document.body.appendChild(lab); if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  const tick = () => { try { lab.click(); } catch (_) {} };
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target || e.target.id !== 'un') return;
+    e.preventDefault();
+    const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Continue');
+    if (b && !b.disabled) b.click();
+  });
+  window.arcaHaptic = (kind) => {
+    if (navigator.vibrate && !/iPhone|iPad|iPod/.test(navigator.userAgent)) { navigator.vibrate(kind === 'success' ? [14, 70, 22] : 10); return; }
+    tick(); if (kind === 'success') setTimeout(tick, 110);
+  };
+})();
+const R = (() => {
+  const SVG = 'http://www.w3.org/2000/svg';
+  const tpl = document.getElementById('tpl').content;
+  const root = document.getElementById('root');
+  let comp, vals, queued = false, g = null;
+  const fx = document.getElementById('fx');
+  const DEPTH = { chat: 1, pick: 1, deposit: 1, withdraw: 1, settings: 1, backup: 1, premium: 1, business: 1, tx: 1, info: 2, biz: 2, send: 3, done: 4 };
+  const EASE = 'cubic-bezier(.32,.72,0,1)';
+  let prevSub = null, prevTab = null, prevScreen = null, skipAnim = false;
+  const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g, WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+  function look(path, sc) {
+    if (path === 'true') return true; if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return +path;
+    const parts = path.split('.'); let v;
+    for (let i = sc.length - 1; i >= 0; i--) if (parts[0] in sc[i]) { v = sc[i][parts[0]]; break; }
+    for (let i = 1; i < parts.length && v != null; i++) v = v[parts[i]];
+    return v;
+  }
+  const str = (t, sc) => t.replace(HOLE, (_, p) => { const v = look(p, sc); return v == null ? '' : String(v); });
+  const EV = { onclick: 'click', onchange: 'input', oninput: 'input', onkeydown: 'keydown', onsubmit: 'submit' };
+  function build(n, sc, inSvg, outParent) {
+    if (n.nodeType === 3) { outParent.appendChild(document.createTextNode(str(n.nodeValue, sc))); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.localName;
+    if (tag === 'sc-if') { if (look(WHOLE.exec(n.getAttribute('value'))[1], sc)) for (const c of n.childNodes) build(c, sc, inSvg, outParent); return; }
+    if (tag === 'sc-for') {
+      const list = look(WHOLE.exec(n.getAttribute('list'))[1], sc) || [], as = n.getAttribute('as') || 'item';
+      list.forEach((it, i) => { const f = { [as]: it, $index: i }; for (const c of n.childNodes) build(c, sc.concat([f]), inSvg, outParent); });
+      return;
+    }
+    const svg = inSvg || tag === 'svg';
+    const el = svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
+    let boundValue = false;
+    for (const a of n.attributes) {
+      const name = a.name, raw = a.value;
+      if (name.startsWith('hint-')) continue;
+      const w = WHOLE.exec(raw);
+      const lname = name.toLowerCase();
+      if (lname in EV || /^on[a-z]+$/.test(lname)) { const fn = w ? look(w[1], sc) : null; if (typeof fn === 'function') { (el.__h || (el.__h = {}))[EV[lname] || lname.slice(2)] = fn; listen(el, EV[lname] || lname.slice(2)); } continue; }
+      if (name === 'value' && (tag === 'input' || tag === 'textarea')) { el.value = w ? (look(w[1], sc) ?? '') : str(raw, sc); boundValue = true; continue; }
+      if (name === 'disabled') { const v = w ? look(w[1], sc) : true; if (v && v !== 'false') el.setAttribute('disabled', ''); continue; }
+      const v = w ? look(w[1], sc) : str(raw, sc);
+      if (v == null || v === false) continue;
+      el.setAttribute(name, v === true ? '' : String(v));
+    }
+    if (tag === 'a' && /^https?:/.test(el.getAttribute('href') || '')) { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
+    if ((tag === 'input' || tag === 'textarea') && !boundValue) el.dataset.free = '1';
+    for (const c of (n.content || n).childNodes) build(c, sc, svg && tag !== 'foreignObject', el);
+    outParent.appendChild(el);
+  }
+  function listen(el, type) { if (!el.__l) el.__l = {}; if (el.__l[type]) return; el.__l[type] = 1; el.addEventListener(type, e => { const f = el.__h && el.__h[type]; if (f) f(e); }); }
+  function leave(node) {
+    const kind = node.nodeType === 1 && node.dataset ? node.dataset.exit : null;
+    if (!kind || reduce()) { node.remove(); return; }
+    node.__leaving = true; node.style.pointerEvents = 'none';
+    const done = () => node.remove();
+    if (kind === 'sheet') { const d = node.querySelector('[role=dialog]'); if (d) d.animate([{ transform: getComputedStyle(d).transform === 'none' ? 'translateY(0)' : getComputedStyle(d).transform }, { transform: 'translateY(100%)' }], { duration: 320, easing: EASE, fill: 'forwards' }); }
+    const a = node.animate([{ opacity: 1 }, { opacity: 0 }], { duration: kind === 'sheet' ? 320 : 180, easing: 'ease-out', fill: 'forwards' });
+    a.onfinish = done; setTimeout(done, 500);
+  }
+  function morph(o, n) {
+    if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName || (o.id || '') !== (n.id || '')) { o.replaceWith(n); return; }
+    if (o.nodeType === 3) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+    if (o.nodeType !== 1) return;
+    const dragging = g && g.el === o;
+    for (const a of [...o.attributes]) if (!n.hasAttribute(a.name) && !(dragging && a.name === 'style')) o.removeAttribute(a.name);
+    for (const a of n.attributes) { if (dragging && a.name === 'style') continue; if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value); }
+    o.__h = n.__h || {}; for (const t in o.__h) listen(o, t);
+    if ((o.localName === 'input' || o.localName === 'textarea') && !o.dataset.free && o.value !== n.value) o.value = n.value;
+    morphKids(o, n);
+  }
+  function morphKids(o, n) {
+    const oc = [...o.childNodes].filter(c => !c.__leaving), nc = [...n.childNodes];
+    for (let i = 0; i < nc.length; i++) { if (oc[i]) morph(oc[i], nc[i]); else o.appendChild(nc[i]); }
+    for (let i = nc.length; i < oc.length; i++) leave(oc[i]);
+  }
+  const pullOf = sc => { const p = sc && sc.querySelector('[data-pull]'); return p ? p.offsetHeight + 12 : 0; };
+  let prevFolder = null, prevView = null, prevChatN = 0, prevChatCH = 0, prevChatH = 0, prevChatId = null, pendingCancel = null;
+  function render() {
+    queued = false;
+    const st = comp.state;
+    const oldSub = root.querySelector('[data-sub]'); const oldClone = oldSub && !g ? oldSub.cloneNode(true) : null;
+    vals = comp.renderVals();
+    const frag = document.createElement('div');
+    for (const c of tpl.childNodes) build(c, [vals], false, frag);
+    morphKids(root, frag);
+    if (pendingCancel) { try { pendingCancel.cancel(); } catch (_) {} pendingCancel = null; }
+    const nowSub = st.screen === 'app' ? (st.sub || null) : null;
+    const main = root.querySelector('.scroll');
+    const tabChanged = st.tab !== prevTab || st.screen !== prevScreen;
+    if (tabChanged && main && !main.closest('[data-sub]')) main.scrollTop = pullOf(main);
+    const subEl = root.querySelector('[data-sub]');
+    if (subEl) {
+      const cs = subEl.querySelector('.scroll');
+      if (nowSub !== prevSub || st.chatId !== prevChatId) { subEl.querySelectorAll('.scroll').forEach(e => { e.scrollTop = 0; }); if (nowSub === 'chat' && cs) { cs.scrollTop = cs.scrollHeight; prevChatH = cs.scrollHeight; } }
+      else if (nowSub === 'chat' && cs) {
+        const n = cs.children.length, grew = n > prevChatN, resized = cs.clientHeight !== prevChatCH;
+        if (grew || resized) cs.scrollTop = cs.scrollHeight;
+        if (grew && !reduce()) {
+          const last = cs.lastElementChild, ta = document.getElementById('draft');
+          if (last && ta && /align-self:\s*flex-end/.test(last.getAttribute('style') || '')) {
+            const r1 = ta.getBoundingClientRect(), r2 = last.getBoundingClientRect(), fr = fx.getBoundingClientRect();
+            const fly = last.cloneNode(true); fly.style.cssText += ';position:absolute;margin:0;max-width:none;left:' + (r2.left - fr.left) + 'px;top:' + (r2.top - fr.top) + 'px;width:' + r2.width + 'px;transform-origin:left top';
+            fx.appendChild(fly);
+            last.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 400 });
+            const a = fly.animate([{ transform: 'translate(' + (r1.left - r2.left) + 'px,' + (r1.top - r2.top) + 'px)' }, { transform: 'none' }], { duration: 400, easing: EASE });
+            a.onfinish = () => fly.remove(); setTimeout(() => fly.remove(), 600);
+          } else if (last) last.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
+        }
+      }
+      if (nowSub === 'chat' && cs) { prevChatN = cs.children.length; prevChatCH = cs.clientHeight; }
+    }
+    if (!reduce() && !skipAnim) {
+      if (st.screen !== prevScreen && prevScreen !== null) { if (st.screen !== 'app' && st.screen !== 'hello') root.firstElementChild && root.firstElementChild.animate([{ opacity: 0, transform: 'scale(1.015)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE }); }
+      else if (nowSub !== prevSub) {
+        const dn = nowSub ? (DEPTH[nowSub] || 1) : 0, dp = prevSub ? (DEPTH[prevSub] || 1) : 0;
+        const el = subEl;
+        if (dn > dp || (dn === dp && nowSub && prevSub)) {
+          if (el) el.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: 500, easing: EASE });
+          if (main && !prevSub && !main.closest('[data-sub]')) main.parentElement.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-26%)', opacity: .55 }], { duration: 500, easing: EASE });
+        } else if (oldClone) {
+          oldClone.style.pointerEvents = 'none'; oldClone.style.boxShadow = '-14px 0 34px rgba(0,0,0,.45)'; fx.appendChild(oldClone);
+          const a = oldClone.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], { duration: 460, easing: EASE, fill: 'forwards' });
+          a.onfinish = () => oldClone.remove(); setTimeout(() => oldClone.remove(), 700);
+          if (el) el.animate([{ transform: 'translateX(-26%)', opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: EASE });
+          else if (main) main.parentElement.animate([{ transform: 'translateX(-26%)', opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: EASE });
+        }
+      } else if (st.tab === prevTab && st.payView !== prevView && !nowSub) {
+        window.arcaHaptic && window.arcaHaptic('tap');
+        root.querySelectorAll('[data-swap]').forEach(e => e.animate(e.querySelector('.g') ? [{ transform: 'translateY(14px)' }, { transform: 'none' }] : [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE }));
+        root.querySelectorAll('[data-swaptext]').forEach(e => e.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE }));
+      } else if (st.tab !== prevTab && !nowSub) {
+        if (main) main.animate([{ opacity: 0, transform: 'translateY(10px) scale(.992)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
+      }
+    }
+    if (!reduce() && st.tab === prevTab && st.tab === 'vault' && (st.vFolder || null) !== (prevFolder || null) && !nowSub) {
+      const fwd = !!st.vFolder;
+      root.querySelectorAll('[data-fold]').forEach(e => e.animate([{ opacity: 0, transform: 'translateX(' + (fwd ? 36 : -36) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE }));
+    }
+    prevFolder = st.vFolder || null;
+    skipAnim = false; prevSub = nowSub; prevTab = st.tab; prevScreen = st.screen; prevView = st.payView; prevChatId = st.chatId;
+    try { const plain = {}; for (const k in comp.state) { const v = comp.state[k]; if (typeof v !== 'function') plain[k] = v; } window.claude?.hot?.snapshot?.(() => plain); } catch (_) {}
+  }
+  // the search field above the chat list rests hidden; pulling down slides it in, and it never stops half way
+  let touching = false, snapT = 0;
+  const snap = sc => { clearTimeout(snapT); snapT = setTimeout(() => { if (touching) return; const h = pullOf(sc); if (!h) return; const a = document.activeElement; if (a && a.id === 'search') return; if (sc.scrollTop > 0 && sc.scrollTop < h) sc.scrollTo({ top: sc.scrollTop < h * 0.55 ? 0 : h, behavior: 'smooth' }); }, 130); };
+  root.addEventListener('scroll', e => { const sc = e.target; if (sc && sc.classList && sc.classList.contains('scroll')) snap(sc); }, true);
+  root.addEventListener('touchstart', () => { touching = true; }, { passive: true, capture: true });
+  const untouch = () => { touching = false; const sc = root.querySelector('.scroll'); if (sc) snap(sc); };
+  root.addEventListener('touchend', untouch, true); root.addEventListener('touchcancel', untouch, true);
+  root.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-keep]')) e.preventDefault(); });
+  { const appEl = document.getElementById('app'), coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches, isField = e => e && /^(INPUT|TEXTAREA)$/.test(e.tagName);
+    root.addEventListener('focusin', e => { if (coarse && isField(e.target)) appEl.classList.add('kb'); });
+    root.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) appEl.classList.remove('kb'); }, 60)); }
+
+  if (window.visualViewport) { const vv = window.visualViewport, app = document.getElementById('app'); window.__hidTop = 0; window.__hidBot = 0;
+    if ('IntersectionObserver' in window) { const th = []; for (let i = 0; i <= 200; i++) th.push(i / 200); new IntersectionObserver(es => { const e = es[es.length - 1]; const b = e.boundingClientRect, r = e.intersectionRect; if (!e.isIntersecting || !r.height) return; window.__hidTop = Math.max(0, r.top - b.top); window.__hidBot = Math.max(0, b.bottom - r.bottom); fit(); }, { threshold: th }).observe(document.getElementById('sent')); }
+    const fit = () => { if (window.scrollY || document.documentElement.scrollTop) { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } app.style.height = vv.height + 'px'; app.style.top = vv.offsetTop + 'px'; app.style.bottom = 'auto'; const d = vv.offsetTop - app.getBoundingClientRect().top; if (Math.abs(d) > 1) app.style.top = (vv.offsetTop + d) + 'px'; { const ae = document.activeElement, foc = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName), ht = window.__hidTop || 0, hb = window.__hidBot || 0; if (foc && vv.offsetTop < 2 && (ht > 40 || hb > 40)) { app.style.top = ht + 'px'; app.style.height = Math.max(200, innerHeight - ht - hb) + 'px'; } } const cs = root.querySelector('[data-sub] .scroll'); if (cs && comp && comp.state.sub === 'chat') cs.scrollTop = cs.scrollHeight; }; const dbg = () => { const d = document.getElementById('dbg'); if (!d) return; const ae = document.activeElement; const on = !!(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)); d.style.display = on ? 'block' : 'none'; if (on) d.textContent = 'ih ' + innerHeight + ' vvh ' + Math.round(vv.height) + ' vvo ' + Math.round(vv.offsetTop) + ' sy ' + Math.round(scrollY) + ' top ' + Math.round(document.getElementById('app').getBoundingClientRect().top) + ' sh ' + screen.height + ' hid ' + Math.round(window.__hidTop || 0) + '/' + Math.round(window.__hidBot || 0); }; setInterval(dbg, 300); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); window.addEventListener('scroll', fit, { passive: true }); root.addEventListener('focusin', () => { [0, 120, 320, 650].forEach(t => setTimeout(fit, t)); }); root.addEventListener('focusout', () => { [80, 350].forEach(t => setTimeout(fit, t)); }); }
+  // gestures: swipe from the left edge to go back, swipe a sheet down to close, tap outside a field to hide the keyboard
+  root.addEventListener('pointerdown', e => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !e.target.closest('input,textarea,button,label')) a.blur(); }, true);
+  root.addEventListener('touchstart', e => {
+    const t = e.touches[0], box = root.getBoundingClientRect();
+    const sheet = root.querySelector('[role=dialog]');
+    if (sheet) { const r = sheet.getBoundingClientRect(); if (comp.state.tapStage === 'wait' && t.clientY >= r.top && t.clientY - r.top < 110) g = { k: 'sheet', el: sheet, y0: t.clientY, t0: Date.now(), d: 0 }; return; }
+    const sub = root.querySelector('[data-sub]');
+    if (sub && t.clientX - box.left < 24) { g = { k: 'back', el: sub, x0: t.clientX, y0: t.clientY, t0: Date.now(), d: 0 }; e.preventDefault(); }
+  }, { passive: false });
+  root.addEventListener('touchmove', e => {
+    if (!g) return; const t = e.touches[0];
+    if (g.k === 'back') { g.d = Math.max(0, t.clientX - g.x0); g.el.style.transform = 'translateX(' + g.d + 'px)'; g.el.style.boxShadow = '-12px 0 30px rgba(0,0,0,.5)'; }
+    else { g.d = Math.max(0, t.clientY - g.y0); g.el.style.transform = 'translateY(' + g.d + 'px)'; }
+    e.preventDefault();
+  }, { passive: false });
+  const endG = () => {
+    if (!g) return; const c = g; g = null;
+    const v = c.d / Math.max(1, Date.now() - c.t0), el = c.el;
+    if (c.k === 'back' && c.d < 8) { el.style.transform = ''; const hit = document.elementFromPoint(c.x0, c.y0); const btn = hit && hit.closest('button,a,input,textarea,[onclick]'); if (btn) { if (/^(INPUT|TEXTAREA)$/.test(btn.tagName)) btn.focus(); else btn.click(); } return; }
+    const go = c.k === 'back' ? (c.d > root.clientWidth * 0.33 || (v > 0.45 && c.d > 30)) : (c.d > 120 || (v > 0.45 && c.d > 30));
+    if (go) {
+      const to = c.k === 'back' ? 'translateX(100%)' : 'translateY(100%)';
+      const an = el.animate([{ transform: el.style.transform }, { transform: to }], { duration: 240, easing: 'ease-out', fill: 'forwards' }); an.onfinish = () => { el.style.transform = ''; skipAnim = c.k === 'back'; pendingCancel = an; if (c.k === 'back') vals.back && vals.back(); else vals.cancelTap && vals.cancelTap(); };
+    } else {
+      el.animate([{ transform: el.style.transform }, { transform: 'none' }], { duration: 260, easing: EASE }); el.style.transform = '';
+    }
+  };
+  root.addEventListener('touchend', endG); root.addEventListener('touchcancel', endG);
+  function start(saved) {
+    comp = new Component({});
+    if (saved && saved.screen) comp.state = Object.assign({}, comp.state, saved, { toast: '' });
+    render();
+    comp.componentDidMount && comp.componentDidMount();
+  }
+  return { schedule() { if (!queued && comp) { queued = true; requestAnimationFrame(render); } }, start };
+})();
+const hot = window.claude?.hot;
+if (hot && hot.ready) hot.ready(d => R.start(d)); else R.start(hot?.data);
+}
+</script>
+</body>
+</html>
